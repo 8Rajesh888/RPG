@@ -3,17 +3,17 @@ const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 const { player, frames } = require("./player");
 
-let mc;
-let texture;
-let cactusTexture;
+const loadTextures = () => {
+    const mc = r.LoadTexture("./assets/Hooded Rogue Pixel Sprite Sheet.png");
+    const texture = r.LoadTexture("./assets/biomeee.png");
+    const cactusTexture = r.LoadTexture("./assets/cactus.png");
 
-function loadTextures() {
-    mc = r.LoadTexture("./assets/Hooded Rogue Pixel Sprite Sheet.png");
-    texture = r.LoadTexture("./assets/biomeee.png");
-    cactusTexture = r.LoadTexture("./assets/cactus.png");
+    return { mc, texture, cactusTexture }
 }
 
-function drawWorld(terrainMap, decorationMap) {
+const drawWorld = (terrainMap, decorationMap, textures) => {
+    const { mc, texture, cactusTexture } = textures;
+
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
             const screenX = x * cells;
