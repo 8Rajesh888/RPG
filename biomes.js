@@ -4,7 +4,7 @@ const getBiome = (temperature, moisture) => {
         return "tundra";
     }
 
-    if (moisture < 0.18) {
+    if (moisture < 0.35) {
         return "desert";
     }
 
@@ -69,8 +69,7 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "pineTree", weight: 40 },
-            { name: "pineTree2", weight: 25 },
+            { name: "pineTree2", weight: 65 },
             { name: "snowPineTree", weight: 20 },
             { name: "snowRock", weight: 10 },
             { name: "stump", weight: 5 }

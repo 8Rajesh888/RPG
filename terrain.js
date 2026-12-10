@@ -51,10 +51,6 @@ function generateTerrainMaps(biomeMap) {
             const biome = biomeMap[y][x];
             const config = biomes[biome];
 
-            if (!config) {
-                throw new Error(`Missing biome configuration: ${biome}`);
-            }
-
             const terrain = selectWeightedOption(config.terrain);
             let decoration = null;
 
