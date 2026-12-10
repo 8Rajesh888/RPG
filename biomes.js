@@ -1,4 +1,3 @@
-// Converts temperature and moisture values into a biome name.
 const getBiome = (temperature, moisture) => {
 
     if (temperature < 0.18) {
@@ -28,7 +27,6 @@ const getBiome = (temperature, moisture) => {
     return "grassland";
 };
 
-// Selects one option using relative weights.
 const selectWeightedOption = (terrain) => {
     const totalWeight = terrain.reduce(
         (total, texture) => total + texture.weight, 0
@@ -47,7 +45,6 @@ const selectWeightedOption = (terrain) => {
     }
 };
 
-// Terrain and decoration choices for each biome.
 const biomes = {
     tundra: {
         terrain: [

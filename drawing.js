@@ -8,9 +8,9 @@ let texture;
 let cactusTexture;
 
 function loadTextures() {
-    mc = r.LoadTexture("Hooded Rogue Pixel Sprite Sheet.png");
-    texture = r.LoadTexture("biomeee.png");
-    cactusTexture = r.LoadTexture("cactus.png");
+    mc = r.LoadTexture("./assets/Hooded Rogue Pixel Sprite Sheet.png");
+    texture = r.LoadTexture("./assets/biomeee.png");
+    cactusTexture = r.LoadTexture("./assets/cactus.png");
 }
 
 function drawWorld(terrainMap, decorationMap) {
