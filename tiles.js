@@ -1,5 +1,7 @@
 const TILE_SIZE = 128;
 
+const unPassableProps = ["water", "pineTree", "snowPineTree", "snowRock", "treeGreen", "treePink", "treeOrange", "pineTree2", "treeSmall", "houseRed", "houseBlue", "houseYellow", "houseBrown", "windmill", "tower", "market", "well", "crate", "barrel", "fence", "stoneWall", "sign", "lamp", "cart", "haystack", "rockCluster", "rock", "pebbles", "stump", "log", "bench", "campfire", "fenceGate", "flagRed", "flagBlue", "statue", "fountain", "chest", "gate", "signSmall", "stumpSmall", "lampPost"];
+
 const getRect = (col, row) => ({
     x: col * TILE_SIZE,
     y: row * TILE_SIZE,
@@ -81,4 +83,4 @@ const tiles = {
     lantern: getRect(7, 7)
 };
 
-module.exports = { tiles, getRect };
+module.exports = { tiles, getRect, unPassableProps };

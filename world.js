@@ -14,7 +14,7 @@ function setup() {
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screenWidth, screenHeight, "biomes");
-    r.SetTargetFPS(60);
+    r.SetTargetFPS(200);
 
     const textures = loadTextures();
     const { temperatureMap, moistureMap } = generateClimateMaps();
@@ -24,8 +24,8 @@ function setup() {
     return { camera, decorationMap, terrainMap, textures };
 }
 
-function update({ camera }) {
-    updatePlayer(camera);
+function update({ camera, decorationMap }) {
+    updatePlayer(camera, decorationMap);
     updateCamera(camera);
 }
 

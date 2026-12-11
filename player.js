@@ -1,5 +1,19 @@
 const r = require("raylib");
 const { cols, rows, cells } = require("./config");
+const { unPassableProps } = require("./tiles");
+
+const dbg = x => console.log(x) || x;
+
+const directions = {
+    downLeft: { x: -1, y: 1 },
+    upLeft: { x: -1, y: -1 },
+    upRight: { x: 1, y: -1 },
+    downRight: { x: 1, y: 1 },
+    down: { x: 0, y: 1 },
+    up: { x: 0, y: -1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+}
 
 const player = {
     x: (cols / 2) * cells,
@@ -15,6 +29,8 @@ const player = {
     frameTimer: 0,
     frameDuration: 0.12,
 };
+
+const getIndex = (x, dim) => (Math.floor(x / dim));
 
 const frameData = {
     down: [
@@ -118,7 +134,7 @@ function createFrames() {
 
 const frames = createFrames();
 
-function updatePlayer(camera) {
+function updatePlayer(camera, decorationMap) {
     const dt = r.GetFrameTime();
 
     let moveX = 0;
@@ -136,9 +152,14 @@ function updatePlayer(camera) {
         moveY /= length;
     }
 
-    const speed = player.speed / camera.zoom;
-    player.x += moveX * speed * dt;
-    player.y += moveY * speed * dt;
+    const xDec = getIndex(player.x, cells) + directions[player.direction].x;
+    const yDec = getIndex(player.y, cells) + directions[player.direction].y;
+
+    if (!(unPassableProps.includes(decorationMap[yDec][xDec]))) {
+        const speed = player.speed / camera.zoom;
+        player.x += moveX * speed * dt;
+        player.y += moveY * speed * dt;
+    }
 
     if (length > 0) {
         if (moveY > 0 && moveX < 0) player.direction = "downLeft";
