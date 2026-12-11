@@ -11,11 +11,54 @@ const loadTextures = () => {
     return { mc, texture, cactusTexture }
 }
 
-const drawWorld = (terrainMap, decorationMap, textures) => {
+const drawWorld = (w) => {
+    const { terrainMap, decorationMap, textures, camera } = w
     const { mc, texture, cactusTexture } = textures;
 
-    for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
+    const topLeft = r.GetScreenToWorld2D(
+        r.Vector2(0, 0),
+        camera
+    );
+    const bottomRight = r.GetScreenToWorld2D(
+        r.Vector2(r.GetScreenWidth(), r.GetScreenHeight()),
+        camera
+    );
+
+    const topRight = r.GetScreenToWorld2D(
+        r.Vector2(r.GetScreenWidth(), 0),
+        camera
+    );
+    const bottomLeft = r.GetScreenToWorld2D(
+        r.Vector2(0, r.GetScreenHeight()),
+        camera
+    );
+
+    const minX = Math.min(
+        topLeft.x, topRight.x, bottomLeft.x, bottomRight.x
+    );
+
+    const maxX = Math.max(
+        topLeft.x, topRight.x, bottomLeft.x, bottomRight.x
+    );
+
+    const minY = Math.min(
+        topLeft.y, topRight.y, bottomLeft.y, bottomRight.y
+    );
+
+    const maxY = Math.max(
+        topLeft.y, topRight.y, bottomLeft.y, bottomRight.y
+    );
+
+    const padding = 2;
+
+    const startCol = Math.max(0, Math.floor(minX / cells) - padding);
+    const endCol = Math.min(cols - 1, Math.floor(maxX / cells) + padding);
+
+    const startRow = Math.max(0, Math.floor(minY / cells) - padding);
+    const endRow = Math.min(rows - 1, Math.floor(maxY / cells) + padding);
+
+    for (let y = startRow; y <= endRow; y++) {
+        for (let x = startCol; x <= endCol; x++) {
             const screenX = x * cells;
             const screenY = y * cells;
 

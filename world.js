@@ -34,7 +34,7 @@ function draw(w) {
     r.ClearBackground(r.BLACK);
     r.BeginMode2D(w.camera);
 
-    drawWorld(w.terrainMap, w.decorationMap, w.textures);
+    drawWorld(w);
 
     r.EndMode2D();
     r.EndDrawing();
