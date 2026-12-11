@@ -4,7 +4,7 @@ const getBiome = (temperature, moisture) => {
         return "tundra";
     }
 
-    if (moisture < 0.35) {
+    if (moisture < 0.30) {
         return "desert";
     }
 

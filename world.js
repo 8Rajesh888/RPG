@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { rows, cols, cells } = require("./config");
+const { screenWidth, screenHeight } = require("./config");
 const { generateClimateMaps } = require("./noise");
 const { generateBiomeMap, generateTerrainMaps } = require("./terrain");
 const { updatePlayer } = require("./player");
@@ -13,7 +13,7 @@ function running() {
 function setup() {
 
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(cols * cells, rows * cells, "biomes");
+    r.InitWindow(screenWidth, screenHeight, "biomes");
     r.SetTargetFPS(60);
 
     const textures = loadTextures();

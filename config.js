@@ -3,5 +3,15 @@ const cols = 250;
 const cells = 20;
 const scale = 0.008;
 const followSpeed = 10;
+const screenWidth = 1720;
+const screenHeight = 1050;
 
-module.exports = { rows, cols, cells, scale, followSpeed };
+module.exports = {
+    rows,
+    cols,
+    cells,
+    scale,
+    followSpeed,
+    screenWidth,
+    screenHeight,
+};
