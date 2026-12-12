@@ -1,3 +1,5 @@
+const { cells } = require("./config");
+
 const getBiome = (temperature, moisture) => {
 
     if (temperature < 0.18) {
@@ -53,9 +55,27 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "snowRock", weight: 50 },
-            { name: "rockCluster", weight: 30 },
-            { name: "pebbles", weight: 20 }
+            {
+                name: "snowRock",
+                weight: 50,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "rockCluster",
+                weight: 30,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 2, y: 5, width: 16, height: 13 },
+                collision: true
+            },
+            {
+                name: "pebbles",
+                weight: 20,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 2, y: 5, width: 16, height: 12 },
+                collision: false
+            }
         ],
 
         decorationChance: 0.15
@@ -69,10 +89,34 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "pineTree2", weight: 65 },
-            { name: "snowPineTree", weight: 20 },
-            { name: "snowRock", weight: 10 },
-            { name: "stump", weight: 5 }
+            {
+                name: "pineTree2",
+                weight: 65,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "snowPineTree",
+                weight: 20,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "snowRock",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "stump",
+                weight: 5,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 4, y: 9, width: 12, height: 9 },
+                collision: true
+            }
         ],
 
         decorationChance: 0.35
@@ -86,12 +130,48 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "treeGreen", weight: 35 },
-            { name: "treeOrange", weight: 20 },
-            { name: "treePink", weight: 15 },
-            { name: "berryBush", weight: 15 },
-            { name: "flowersWhite", weight: 10 },
-            { name: "mushroomRed", weight: 5 }
+            {
+                name: "treeGreen",
+                weight: 35,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "treeOrange",
+                weight: 20,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "treePink",
+                weight: 15,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "berryBush",
+                weight: 15,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "flowersWhite",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 7, width: 10, height: 11 },
+                collision: false
+            },
+            {
+                name: "mushroomRed",
+                weight: 5,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 6, y: 8, width: 8, height: 10 },
+                collision: false
+            }
         ],
 
         decorationChance: 0.40
@@ -104,12 +184,48 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "treeGreen", weight: 35 },
-            { name: "treeSmall", weight: 20 },
-            { name: "berryBush2", weight: 15 },
-            { name: "berryBush", weight: 10 },
-            { name: "tallGrass", weight: 10 },
-            { name: "flowersPurple", weight: 10 }
+            {
+                name: "treeGreen",
+                weight: 35,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "treeSmall",
+                weight: 20,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "berryBush2",
+                weight: 15,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "berryBush",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "tallGrass",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 5, width: 10, height: 13 },
+                collision: false
+            },
+            {
+                name: "flowersPurple",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 7, width: 10, height: 11 },
+                collision: false
+            }
         ],
 
         decorationChance: 0.55
@@ -123,12 +239,48 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "tallGrass", weight: 35 },
-            { name: "flowersWhite", weight: 20 },
-            { name: "flowersPurple", weight: 15 },
-            { name: "treeSmall", weight: 15 },
-            { name: "rock", weight: 10 },
-            { name: "stumpSmall", weight: 5 }
+            {
+                name: "tallGrass",
+                weight: 35,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 5, width: 10, height: 13 },
+                collision: false
+            },
+            {
+                name: "flowersWhite",
+                weight: 20,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 7, width: 10, height: 11 },
+                collision: false
+            },
+            {
+                name: "flowersPurple",
+                weight: 15,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 7, width: 10, height: 11 },
+                collision: false
+            },
+            {
+                name: "treeSmall",
+                weight: 15,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "rock",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "stumpSmall",
+                weight: 5,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 4, y: 9, width: 12, height: 9 },
+                collision: true
+            }
         ],
 
         decorationChance: 0.25
@@ -141,10 +293,34 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "rock", weight: 5 },
-            { name: "cactus", weight: 45 },
-            { name: "rockCluster", weight: 20 },
-            { name: "pebbles", weight: 20 }
+            {
+                name: "rock",
+                weight: 5,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "cactus",
+                weight: 45,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 7, y: 9, width: 6, height: 11 },
+                collision: true
+            },
+            {
+                name: "rockCluster",
+                weight: 20,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 2, y: 5, width: 16, height: 13 },
+                collision: true
+            },
+            {
+                name: "pebbles",
+                weight: 20,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 2, y: 5, width: 16, height: 12 },
+                collision: false
+            }
         ],
 
         decorationChance: 0.15
@@ -158,12 +334,48 @@ const biomes = {
         ],
 
         decorations: [
-            { name: "treeSmall", weight: 25 },
-            { name: "berryBush", weight: 25 },
-            { name: "berryBush2", weight: 20 },
-            { name: "rock", weight: 15 },
-            { name: "tallGrass", weight: 10 },
-            { name: "stumpSmall", weight: 5 }
+            {
+                name: "treeSmall",
+                weight: 25,
+                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                hitbox: { x: 6, y: 10, width: 8, height: 10 },
+                collision: true
+            },
+            {
+                name: "berryBush",
+                weight: 25,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "berryBush2",
+                weight: 20,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "rock",
+                weight: 15,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 3, y: 7, width: 14, height: 11 },
+                collision: true
+            },
+            {
+                name: "tallGrass",
+                weight: 10,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 5, y: 5, width: 10, height: 13 },
+                collision: false
+            },
+            {
+                name: "stumpSmall",
+                weight: 5,
+                destRect: { x: 0, y: 0, width: cells, height: cells },
+                hitbox: { x: 4, y: 9, width: 12, height: 9 },
+                collision: true
+            }
         ],
 
         decorationChance: 0.30

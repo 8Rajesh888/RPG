@@ -12,7 +12,7 @@ const loadTextures = () => {
 }
 
 const drawWorld = (w) => {
-    const { terrainMap, decorationMap, textures, camera } = w
+    const { terrainMap, decorationMap, textures, camera } = w;
     const { mc, texture, cactusTexture } = textures;
 
     const topLeft = r.GetScreenToWorld2D(
@@ -82,7 +82,7 @@ const drawWorld = (w) => {
                     r.Rectangle(screenX, screenY, cells, cells),
                     r.Vector2(0, 0),
                     0,
-                    r.WHITE
+                    r.WHITE,
                 );
             } else {
                 r.DrawTexturePro(
@@ -91,7 +91,7 @@ const drawWorld = (w) => {
                     r.Rectangle(screenX, screenY, cells, cells),
                     r.Vector2(0, 0),
                     0,
-                    r.WHITE
+                    r.WHITE,
                 );
             }
         }
