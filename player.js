@@ -1,7 +1,5 @@
 const r = require("raylib");
 const { cols, rows, cells } = require("./config");
-const { unPassableProps } = require("./tiles");
-
 
 const DEBUG = true;
 const oldLog = console.log;
@@ -9,17 +7,6 @@ const myLog = x => DEBUG && oldLog(x);
 console.log = myLog;
 
 const dbg = x => console.log(x) || x;
-
-const directions = {
-    downLeft: { x: -1, y: 1 },
-    upLeft: { x: -1, y: -1 },
-    upRight: { x: 1, y: -1 },
-    downRight: { x: 1, y: 1 },
-    down: { x: 0, y: 1 },
-    up: { x: 0, y: -1 },
-    left: { x: -1, y: 0 },
-    right: { x: 1, y: 0 },
-}
 
 const player = {
     x: (cols / 2) * cells,
@@ -42,17 +29,9 @@ const player = {
     frameTimer: 0,
     frameDuration: 0.12,
 };
-const isOutOfBounds = player => {
-    console.log({
-        rightwall: 0 <= player.x,
-        leftWall: player.x <= cols * cells,
-        topWall: 0 <= player.y,
-        bottomWall: player.y <= rows * cells,
-    });
 
-    return !(0 <= player.x && player.x <= cols * cells && 0 <= player.y && player.y <= rows * cells);
-}
 const getIndex = (x, dim) => (Math.floor(x / dim));
+
 const frameData = {
     down: [
         [82, 29, 132, 221, 66],
@@ -199,6 +178,7 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
 
     for (let row = firstRow; row <= lastRow; row++) {
         for (let col = firstCol; col <= lastCol; col++) {
+            if (row < 0 || col < 0 || row > rows) continue;
             const dec = decorationMap[row][col];
             if (!dec) continue;
 
@@ -213,8 +193,13 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
         }
     }
 
-    console.log({ player, width: cols * cells, height: rows * cells })
-    if (!(isCollided || dbg(isOutOfBounds(player)))) {
+    const nextLeft = nextX + player.hitbox.x;
+    const nextRight = nextLeft + player.hitbox.width;
+    const nextTop = nextY + player.hitbox.y;
+    const nextBottom = nextTop + player.hitbox.height;
+    const isOutOfBounds = nextLeft < 0 || nextTop < 0 || nextRight > cols * cells || nextBottom > rows * cells;
+    // console.log({ player, width: cols * cells, height: rows * cells, next })
+    if (!(isCollided || dbg(isOutOfBounds))) {
         player.x += moveX * speed * dt;
         player.y += moveY * speed * dt;
     }
