@@ -77,8 +77,14 @@ const biomes = {
                 collision: false
             }
         ],
+        decorationChance: 0.15,
 
-        decorationChance: 0.15
+        enemies: [
+            { name: "iceWolf", weight: 50 },
+            { name: "iceGolem", weight: 30 },
+            { name: "frostBat", weight: 20 }
+        ],
+        enemySpawnChance: 0.05,
     },
 
     taiga: {
@@ -119,7 +125,14 @@ const biomes = {
             }
         ],
 
-        decorationChance: 0.35
+        decorationChance: 0.35,
+
+        enemies: [
+            { name: "snowWolf", weight: 45 },
+            { name: "wildBear", weight: 35 },
+            { name: "iceSpider", weight: 20 }
+        ],
+        enemySpawnChance: 0.06,
     },
 
     temperateForest: {
@@ -174,7 +187,14 @@ const biomes = {
             }
         ],
 
-        decorationChance: 0.40
+        decorationChance: 0.40,
+
+        enemies: [
+            { name: "forestWolf", weight: 40 },
+            { name: "mushroomMonster", weight: 35 },
+            { name: "forestEnt", weight: 25 }
+        ],
+        enemySpawnChance: 0.07,
     },
 
     tropicalRainforest: {
@@ -228,7 +248,14 @@ const biomes = {
             }
         ],
 
-        decorationChance: 0.55
+        decorationChance: 0.55,
+
+        enemies: [
+            { name: "jungleSnake", weight: 40 },
+            { name: "poisonFrog", weight: 35 },
+            { name: "junglePanther", weight: 25 }
+        ],
+        enemySpawnChance: 0.09,
     },
 
     grassland: {
@@ -283,7 +310,14 @@ const biomes = {
             }
         ],
 
-        decorationChance: 0.25
+        decorationChance: 0.25,
+
+        enemies: [
+            { name: "wildWolf", weight: 45 },
+            { name: "giantBeetle", weight: 35 },
+            { name: "grassGolem", weight: 20 }
+        ],
+        enemySpawnChance: 0.08,
     },
 
     desert: {
@@ -323,7 +357,14 @@ const biomes = {
             }
         ],
 
-        decorationChance: 0.15
+        decorationChance: 0.15,
+
+        enemies: [
+            { name: "scorpion", weight: 45 },
+            { name: "sandWorm", weight: 35 },
+            { name: "fireLizard", weight: 20 }
+        ],
+        enemySpawnChance: 0.07,
     },
 
     shrubland: {
@@ -378,9 +419,17 @@ const biomes = {
             }
         ],
 
-        decorationChance: 0.30
+        decorationChance: 0.30,
+
+        enemies: [
+            { name: "hyena", weight: 40 },
+            { name: "thornBeast", weight: 35 },
+            { name: "wildFox", weight: 25 }
+        ],
+        enemySpawnChance: 0.06,
     }
 };
+
 const getDecorationProperties = () => {
     const decorationProperties = {};
 
