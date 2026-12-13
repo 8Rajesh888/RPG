@@ -5,6 +5,7 @@ const { generateBiomeMap, generateTerrainMaps } = require("./terrain");
 const { updatePlayer } = require("./player");
 const { createCamera, updateCamera } = require("./camera");
 const { loadTextures, drawWorld } = require("./drawing");
+const { getDecorationProperties } = require("./biomes");
 
 function running() {
     return !r.WindowShouldClose();
@@ -21,11 +22,13 @@ function setup() {
     const biomeMap = generateBiomeMap(temperatureMap, moistureMap);
     const { terrainMap, decorationMap } = generateTerrainMaps(biomeMap);
     const camera = createCamera();
-    return { camera, decorationMap, terrainMap, textures };
+    const decorationProperties = getDecorationProperties();
+
+    return { camera, decorationMap, terrainMap, textures, decorationProperties };
 }
 
-function update({ camera, decorationMap }) {
-    updatePlayer(camera, decorationMap);
+function update({ camera, decorationMap, decorationProperties }) {
+    updatePlayer(camera, decorationMap, decorationProperties);
     updateCamera(camera);
 }
 

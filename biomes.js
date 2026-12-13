@@ -99,7 +99,7 @@ const biomes = {
             {
                 name: "snowPineTree",
                 weight: 20,
-                destRect: { x: 0, y: -cells, width: cells, height: cells * 2 },
+                destRect: { x: 0, y: 0, width: cells, height: cells },
                 hitbox: { x: 6, y: 10, width: 8, height: 10 },
                 collision: true
             },
@@ -115,7 +115,7 @@ const biomes = {
                 weight: 5,
                 destRect: { x: 0, y: 0, width: cells, height: cells },
                 hitbox: { x: 4, y: 9, width: 12, height: 9 },
-                collision: true
+                collision: true,
             }
         ],
 
@@ -381,5 +381,16 @@ const biomes = {
         decorationChance: 0.30
     }
 };
+const getDecorationProperties = () => {
+    const decorationProperties = {};
 
-module.exports = { getBiome, selectWeightedOption, biomes };
+    for (const biome of Object.values(biomes)) {
+        for (const decoration of biome.decorations) {
+            decorationProperties[decoration.name] = decoration;
+        }
+    }
+
+    return decorationProperties;
+}
+
+module.exports = { getBiome, selectWeightedOption, biomes, getDecorationProperties };

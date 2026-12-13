@@ -2,6 +2,12 @@ const r = require("raylib");
 const { cols, rows, cells } = require("./config");
 const { unPassableProps } = require("./tiles");
 
+
+const DEBUG = true;
+const oldLog = console.log;
+const myLog = x => DEBUG && oldLog(x);
+console.log = myLog;
+
 const dbg = x => console.log(x) || x;
 
 const directions = {
@@ -24,93 +30,108 @@ const player = {
     direction: "down",
     previousDirection: "down",
 
+    hitbox: {
+        x: -10,
+        y: -10,
+        width: 20,
+        height: 10
+    },
+
     count: 0,
     scale: 0.2,
     frameTimer: 0,
     frameDuration: 0.12,
 };
+const isOutOfBounds = player => {
+    console.log({
+        rightwall: 0 <= player.x,
+        leftWall: player.x <= cols * cells,
+        topWall: 0 <= player.y,
+        bottomWall: player.y <= rows * cells,
+    });
 
+    return !(0 <= player.x && player.x <= cols * cells && 0 <= player.y && player.y <= rows * cells);
+}
 const getIndex = (x, dim) => (Math.floor(x / dim));
-
 const frameData = {
     down: [
-        [44, 13, 98, 145, 50],
-        [201, 13, 97, 144, 52],
-        [361, 13, 91, 143, 46],
-        [514, 13, 90, 144, 61.5],
-        [665, 13, 91, 144, 40.5],
-        [819, 13, 96, 144, 38.5],
-        [980, 13, 90, 143, 43.5],
-    ],
-
-    downLeft: [
-        [54, 177, 93, 145, 32.5],
-        [208, 177, 106, 145, 65.5],
-        [367, 177, 105, 143, 29],
-        [522, 177, 101, 145, 32.5],
-        [675, 177, 105, 145, 34],
-        [837, 177, 100, 142, 38],
-        [989, 177, 98, 145, 28],
-    ],
-
-    left: [
-        [55, 341, 104, 144, 35.5],
-        [216, 341, 104, 143, 44],
-        [373, 339, 99, 146, 54],
-        [526, 339, 98, 144, 45.5],
-        [679, 340, 101, 144, 29.5],
-        [833, 339, 104, 145, 41],
-        [987, 339, 104, 146, 48.5],
-    ],
-
-    upLeft: [
-        [56, 505, 103, 145, 43],
-        [216, 505, 101, 140, 43.5],
-        [373, 505, 95, 145, 45.5],
-        [526, 505, 98, 145, 29.5],
-        [679, 505, 101, 142, 46],
-        [832, 505, 101, 145, 60.5],
-        [990, 503, 101, 147, 26.5],
-    ],
-
-    up: [
-        [49, 670, 94, 146, 43],
-        [205, 670, 101, 146, 38.5],
-        [367, 671, 98, 145, 45],
-        [518, 671, 97, 142, 47.5],
-        [672, 671, 98, 143, 48],
-        [828, 669, 96, 147, 43],
-        [980, 671, 101, 142, 47],
-    ],
-
-    upRight: [
-        [49, 836, 96, 145, 42.5],
-        [208, 837, 98, 144, 34],
-        [367, 837, 98, 142, 46],
-        [518, 836, 97, 142, 39.5],
-        [671, 837, 99, 144, 51],
-        [825, 837, 99, 142, 46.5],
-        [983, 837, 97, 144, 57],
-    ],
-
-    right: [
-        [46, 1002, 90, 146, 52],
-        [203, 1002, 93, 146, 51],
-        [357, 1002, 98, 146, 60],
-        [510, 1002, 94, 146, 44],
-        [661, 1002, 98, 146, 45],
-        [815, 1002, 97, 148, 51.5],
-        [976, 1002, 91, 146, 48.5],
+        [82, 29, 132, 221, 66],
+        [337, 29, 132, 221, 66],
+        [610, 29, 115, 221, 57.5],
+        [847, 29, 121, 221, 60.5],
+        [1091, 29, 126, 221, 63],
+        [1341, 29, 125, 221, 62.5],
+        [1590, 29, 125, 221, 62.5],
     ],
 
     downRight: [
-        [39, 1169, 93, 145, 51.5],
-        [195, 1169, 98, 145, 62.5],
-        [357, 1169, 95, 141, 64.5],
-        [509, 1169, 93, 145, 34.5],
-        [661, 1169, 96, 145, 47],
-        [815, 1169, 95, 144, 38.5],
-        [971, 1169, 96, 145, 37.5],
+        [65, 1894, 149, 221, 74.5],
+        [318, 1894, 151, 221, 75.5],
+        [574, 1894, 150, 215, 75],
+        [819, 1894, 151, 221, 75.5],
+        [1092, 1894, 148, 221, 74],
+        [1342, 1894, 144, 221, 72],
+        [1593, 1894, 123, 221, 61.5],
+    ],
+
+    right: [
+        [70, 1621, 138, 226, 69],
+        [326, 1621, 137, 226, 68.5],
+        [581, 1621, 138, 226, 69],
+        [824, 1621, 136, 226, 68],
+        [1091, 1619, 131, 228, 65.5],
+        [1343, 1621, 133, 226, 66.5],
+        [1597, 1621, 113, 226, 56.5],
+    ],
+
+    upRight: [
+        [82, 1354, 138, 226, 69],
+        [338, 1354, 131, 226, 65.5],
+        [595, 1353, 130, 222, 65],
+        [854, 1353, 123, 222, 61.5],
+        [1093, 1353, 133, 227, 66.5],
+        [1343, 1354, 134, 221, 67],
+        [1601, 1353, 133, 227, 66.5],
+    ],
+
+    up: [
+        [82, 1086, 138, 227, 69],
+        [332, 1086, 161, 227, 80.5],
+        [593, 1086, 155, 227, 77.5],
+        [836, 1086, 141, 222, 70.5],
+        [1088, 1086, 145, 224, 72.5],
+        [1342, 1086, 144, 227, 72],
+        [1597, 1086, 141, 222, 70.5],
+    ],
+
+    upLeft: [
+        [98, 819, 122, 227, 61],
+        [360, 819, 121, 221, 60.5],
+        [604, 819, 132, 226, 66],
+        [848, 819, 132, 227, 66],
+        [1097, 819, 131, 223, 65.5],
+        [1345, 819, 131, 227, 65.5],
+        [1602, 819, 120, 227, 60],
+    ],
+
+    left: [
+        [100, 563, 138, 216, 69],
+        [355, 563, 144, 216, 72],
+        [610, 558, 138, 221, 69],
+        [854, 558, 144, 217, 72],
+        [1097, 558, 142, 220, 71],
+        [1345, 558, 143, 221, 71.5],
+        [1601, 557, 142, 222, 71],
+    ],
+
+    downLeft: [
+        [94, 296, 126, 221, 63],
+        [338, 296, 155, 221, 77.5],
+        [593, 296, 156, 215, 78],
+        [844, 296, 147, 221, 73.5],
+        [1091, 296, 146, 221, 73],
+        [1343, 296, 143, 221, 71.5],
+        [1594, 296, 145, 221, 72.5],
     ],
 };
 
@@ -134,7 +155,7 @@ function createFrames() {
 
 const frames = createFrames();
 
-function updatePlayer(camera, decorationMap) {
+function updatePlayer(camera, decorationMap, decorationProperties) {
     const dt = r.GetFrameTime();
 
     let moveX = 0;
@@ -152,11 +173,48 @@ function updatePlayer(camera, decorationMap) {
         moveY /= length;
     }
 
-    const xDec = getIndex(player.x, cells) + directions[player.direction].x;
-    const yDec = getIndex(player.y, cells) + directions[player.direction].y;
+    const left = player.x + player.hitbox.x;
+    const right = left + player.hitbox.width;
 
-    if (!(unPassableProps.includes(decorationMap[yDec][xDec]))) {
-        const speed = player.speed / camera.zoom;
+    const top = player.y + player.hitbox.y;
+    const bottom = top + player.hitbox.height;
+
+    const firstCol = getIndex(left, cells) - 1;
+    const lastCol = getIndex(right - 1, cells) + 1;
+
+    const firstRow = getIndex(top, cells) - 1;
+    const lastRow = getIndex(bottom - 1, cells) + 1;
+
+    let isCollided = false;
+    const speed = player.speed / camera.zoom;
+    const nextX = player.x + moveX * speed * dt;
+    const nextY = player.y + moveY * speed * dt;
+
+    const playerRect = r.Rectangle(
+        nextX + player.hitbox.x,
+        nextY + player.hitbox.y,
+        player.hitbox.width,
+        player.hitbox.height
+    );
+
+    for (let row = firstRow; row <= lastRow; row++) {
+        for (let col = firstCol; col <= lastCol; col++) {
+            const dec = decorationMap[row][col];
+            if (!dec) continue;
+
+            const properties = decorationProperties[dec];
+            const decorationHitbox = properties.hitbox
+            if (!properties.collision) continue;
+
+            const worldX = col * cells + decorationHitbox.x;
+            const worldY = row * cells + decorationHitbox.y;
+            const decRect = r.Rectangle(worldX, worldY, decorationHitbox.width, decorationHitbox.height)
+            isCollided |= r.CheckCollisionRecs(playerRect, decRect);
+        }
+    }
+
+    console.log({ player, width: cols * cells, height: rows * cells })
+    if (!(isCollided || dbg(isOutOfBounds(player)))) {
         player.x += moveX * speed * dt;
         player.y += moveY * speed * dt;
     }
@@ -191,4 +249,25 @@ function updatePlayer(camera, decorationMap) {
     }
 }
 
-module.exports = { player, frames, updatePlayer };
+const drawPlayer = (mc, player) => {
+    const frame = frames[player.direction][player.count];
+    const playerScale = player.scale;
+
+    r.DrawTexturePro(
+        mc,
+        frame.source,
+        r.Rectangle(
+            Math.round(player.x),
+            Math.round(player.y),
+            frame.width * playerScale,
+            frame.height * playerScale
+        ),
+        r.Vector2(
+            frame.anchorX * playerScale,
+            frame.anchorY * playerScale
+        ),
+        0,
+        r.WHITE
+    );
+}
+module.exports = { player, updatePlayer, drawPlayer };
