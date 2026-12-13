@@ -152,22 +152,20 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
         moveY /= length;
     }
 
-    const left = player.x + player.hitbox.x;
-    const right = left + player.hitbox.width;
-
-    const top = player.y + player.hitbox.y;
-    const bottom = top + player.hitbox.height;
-
-    const firstCol = getIndex(left, cells) - 1;
-    const lastCol = getIndex(right - 1, cells) + 1;
-
-    const firstRow = getIndex(top, cells) - 1;
-    const lastRow = getIndex(bottom - 1, cells) + 1;
-
     let isCollided = false;
     const speed = player.speed / camera.zoom;
     const nextX = player.x + moveX * speed * dt;
     const nextY = player.y + moveY * speed * dt;
+
+    const nextLeft = nextX + player.hitbox.x;
+    const nextRight = nextLeft + player.hitbox.width;
+    const nextTop = nextY + player.hitbox.y;
+    const nextBottom = nextTop + player.hitbox.height;
+
+    const firstCol = getIndex(nextLeft, cells) - 1;
+    const lastCol = getIndex(nextRight - 1, cells) + 1;
+    const firstRow = getIndex(nextTop, cells) - 1;
+    const lastRow = getIndex(nextBottom - 1, cells) + 1;
 
     const playerRect = r.Rectangle(
         nextX + player.hitbox.x,
@@ -178,7 +176,7 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
 
     for (let row = firstRow; row <= lastRow; row++) {
         for (let col = firstCol; col <= lastCol; col++) {
-            if (row < 0 || col < 0 || row > rows) continue;
+            if (row < 0 || col < 0 || row >= rows) continue;
             const dec = decorationMap[row][col];
             if (!dec) continue;
 
@@ -193,15 +191,24 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
         }
     }
 
-    const nextLeft = nextX + player.hitbox.x;
-    const nextRight = nextLeft + player.hitbox.width;
-    const nextTop = nextY + player.hitbox.y;
-    const nextBottom = nextTop + player.hitbox.height;
     const isOutOfBounds = nextLeft < 0 || nextTop < 0 || nextRight > cols * cells || nextBottom > rows * cells;
-    // console.log({ player, width: cols * cells, height: rows * cells, next })
-    if (!(isCollided || dbg(isOutOfBounds))) {
+
+    if (!(isCollided || isOutOfBounds)) {
         player.x += moveX * speed * dt;
         player.y += moveY * speed * dt;
+
+
+        if (length > 0) {
+            player.frameTimer += dt;
+
+            while (player.frameTimer >= player.frameDuration) {
+                player.frameTimer -= player.frameDuration;
+                player.count = (player.count + 1) % 7;
+            }
+        } else {
+            player.count = 0;
+            player.frameTimer = 0;
+        }
     }
 
     if (length > 0) {
@@ -221,17 +228,6 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
         player.previousDirection = player.direction;
     }
 
-    if (length > 0) {
-        player.frameTimer += dt;
-
-        while (player.frameTimer >= player.frameDuration) {
-            player.frameTimer -= player.frameDuration;
-            player.count = (player.count + 1) % 7;
-        }
-    } else {
-        player.count = 0;
-        player.frameTimer = 0;
-    }
 }
 
 const drawPlayer = (mc, player) => {
