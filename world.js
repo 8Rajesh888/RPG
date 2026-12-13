@@ -43,7 +43,8 @@ function draw(w) {
     r.EndDrawing();
 }
 
-function teardown() {
+function teardown(w) {
+    Object.entries(w.textures).forEach(([_, texture]) => r.UnloadTexture(texture));
     r.CloseWindow();
 }
 

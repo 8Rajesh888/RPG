@@ -29,8 +29,8 @@ const getBiome = (temperature, moisture) => {
     return "grassland";
 };
 
-const selectWeightedOption = (terrain) => {
-    const totalWeight = terrain.reduce(
+const selectWeightedOption = (options) => {
+    const totalWeight = options.reduce(
         (total, texture) => total + texture.weight, 0
     );
 
@@ -38,7 +38,7 @@ const selectWeightedOption = (terrain) => {
 
     let cumulativeWeight = 0;
 
-    for (const texture of terrain) {
+    for (const texture of options) {
         cumulativeWeight += texture.weight;
 
         if (random < cumulativeWeight) {

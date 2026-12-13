@@ -176,7 +176,7 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
 
     for (let row = firstRow; row <= lastRow; row++) {
         for (let col = firstCol; col <= lastCol; col++) {
-            if (row < 0 || col < 0 || row >= rows) continue;
+            if (row < 0 || col < 0 || row >= rows || col >= cols) continue;
             const dec = decorationMap[row][col];
             if (!dec) continue;
 
@@ -196,19 +196,6 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
     if (!(isCollided || isOutOfBounds)) {
         player.x += moveX * speed * dt;
         player.y += moveY * speed * dt;
-
-
-        if (length > 0) {
-            player.frameTimer += dt;
-
-            while (player.frameTimer >= player.frameDuration) {
-                player.frameTimer -= player.frameDuration;
-                player.count = (player.count + 1) % 7;
-            }
-        } else {
-            player.count = 0;
-            player.frameTimer = 0;
-        }
     }
 
     if (length > 0) {
@@ -228,6 +215,17 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
         player.previousDirection = player.direction;
     }
 
+    if (length > 0) {
+        player.frameTimer += dt;
+
+        while (player.frameTimer >= player.frameDuration) {
+            player.frameTimer -= player.frameDuration;
+            player.count = (player.count + 1) % 7;
+        }
+    } else {
+        player.count = 0;
+        player.frameTimer = 0;
+    }
 }
 
 const drawPlayer = (mc, player) => {

@@ -11,7 +11,7 @@ const loadTextures = () => {
     return { mc, texture, cactusTexture }
 }
 
-const drawTrerrain = (startRow, endRow, startCol, endCol, terrainMap, texture) => {
+const drawTerrain = (startRow, endRow, startCol, endCol, terrainMap, texture) => {
     for (let y = startRow; y <= endRow; y++) {
         for (let x = startCol; x <= endCol; x++) {
             const screenX = x * cells;
@@ -39,18 +39,24 @@ const drawProps = (startRow, endRow, startCol, endCol, decorationMap, cactusText
             const decoration = decorationMap[y][x];
             if (decoration === null) continue;
 
+            const properties = decorationProperties[decoration];
+            const dest = properties.destRect;
+
             if (decoration === "cactus") {
                 r.DrawTexturePro(
                     cactusTexture,
                     r.Rectangle(0, 0, cactusTexture.width, cactusTexture.height),
-                    r.Rectangle(screenX, screenY, cells, cells),
+                    r.Rectangle(
+                        screenX + dest.x,
+                        screenY + dest.y,
+                        dest.width,
+                        dest.height
+                    ),
                     r.Vector2(0, 0),
                     0,
                     r.WHITE
                 );
             } else {
-                const properties = decorationProperties[decoration];
-                const dest = properties.destRect;
 
                 r.DrawTexturePro(
                     texture,
@@ -122,7 +128,7 @@ const drawWorld = (w) => {
     const { startRow, endRow, startCol, endCol } = getScreenDimensions(camera);
 
 
-    drawTrerrain(startRow, endRow, startCol, endCol, terrainMap, texture);
+    drawTerrain(startRow, endRow, startCol, endCol, terrainMap, texture);
     drawProps(startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture);
     drawPlayer(mc, player);
 

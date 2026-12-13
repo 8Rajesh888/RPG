@@ -10,7 +10,7 @@ function loop(w) {
 function main() {
     const w = world.setup();
     loop(w);
-    world.teardown();
+    world.teardown(w);
 }
 
 main();
