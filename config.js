@@ -1,5 +1,5 @@
-const rows = 50;
-const cols = 50;
+const rows = 500;
+const cols = 500;
 const cells = 20;
 const scale = 0.008;
 const followSpeed = 10;
