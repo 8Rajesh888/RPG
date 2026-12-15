@@ -13,6 +13,7 @@ const player = {
     y: (rows / 2) * cells,
 
     speed: 180,
+    health: 100,
 
     direction: "down",
     previousDirection: "down",

@@ -205,9 +205,9 @@ const create = (biomeMap, decorationMap) => {
     const candidateYGrid = getIndex(candidate.y, cells);
     const currentBiome = biomeMap[candidateYGrid][candidateXGrid];
     const name = selectWeightedOption(biomes[currentBiome].enemies);
-    const spawnPosition = { x: candidate.x, y: candidate.y };
+    const patrolPosition = { x: candidate.x, y: candidate.y };
 
-    return { ...enemy, direction: { x: 1, y: 0 }, directionTimer: 0, ...candidate, id: getId(), name, ...enemyTypes[name], spawnPosition };
+    return { ...enemy, direction: { x: 1, y: 0 }, directionTimer: 0, ...candidate, id: getId(), name, ...enemyTypes[name], patrolPosition };
 };
 
 const spawnEnemies = (biomeMap, decorationMap) => {
@@ -232,14 +232,25 @@ const updateEnemy = (enemy, dt) => {
         enemy.direction = { x: getDirection(player.x - enemy.x), y: getDirection(player.y - enemy.y) };
     }
 
+    if (distanceFromPlayer > 25 * cells && enemy.state === "chase") {
+        enemy.state = "patrol";
+        enemy.patrolPosition = r.Vector2(enemy.x, enemy.y);
+    }
+
     if (enemy.state === "patrol") {
-        const distanceFromSpwan = distanceBtwnTwoEntities(enemy.spawnPosition, enemy);
-        if (enemy.directionTimer >= 2 || distanceFromSpwan > 30 * cells) {
+        const distanceFromSpwan = distanceBtwnTwoEntities(enemy.patrolPosition, enemy);
+        if (distanceFromSpwan > enemy.patrolRadius) {
+            enemy.directionTimer = 0;
+            enemy.direction = { x: getDirection(enemy.patrolPosition.x - enemy.x), y: getDirection(enemy.patrolPosition.y - enemy.y) };
+        };
+
+        if (enemy.directionTimer >= 2) {
             enemy.directionTimer = 0;
             enemy.direction.x = r.GetRandomValue(-1, 1);
             enemy.direction.y = r.GetRandomValue(-1, 1);
-        }
+        };
     }
+
     enemy.x = enemy.x + enemy.direction.x * enemy.speed * dt;
     enemy.y = enemy.y + enemy.direction.y * enemy.speed * dt;
 }

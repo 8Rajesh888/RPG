@@ -22,7 +22,10 @@ const getDirection = x => {
     return 0;
 }
 
-const getCentre = entity => ({ x: entity.x - entity.hitbox.x + entity.hitbox.width * 2, y: entity.y - entity.hitbox.y + entity.hitbox.height * 2 })
+const getCentre = entity => ({
+    x: entity.x + entity.hitbox.x + entity.hitbox.width / 2,
+    y: entity.y + entity.hitbox.y + entity.hitbox.height / 2,
+})
 
 module.exports = {
     getCenter, distanceBtwnTwoEntities, range, getDirection, getCentre
