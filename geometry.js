@@ -16,7 +16,15 @@ const getCenter = (center, centerofrect, size) => {
 
 const range = x => [..." ".repeat(x)].map((x) => x);
 
+const getDirection = x => {
+    if (x > 0) return 1;
+    if (x < 0) return -1;
+    return 0;
+}
+
+const getCentre = entity => ({ x: entity.x - entity.hitbox.x + entity.hitbox.width * 2, y: entity.y - entity.hitbox.y + entity.hitbox.height * 2 })
+
 module.exports = {
-    getCenter, distanceBtwnTwoEntities, range
+    getCenter, distanceBtwnTwoEntities, range, getDirection, getCentre
 
 }

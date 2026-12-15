@@ -1,8 +1,12 @@
 const r = require("raylib");
 const { selectWeightedOption, biomes } = require("./biomes");
-const { distanceBtwnTwoEntities, range } = require("./geometry");
-const { player, getIndex } = require("./player");
+const { distanceBtwnTwoEntities, range, getDirection, getCentre } = require("./geometry");
 const { enemySpawnConfig, rows, cols, cells } = require("./config");
+const { player, getIndex } = require("./player");
+// const player = getCentre(player);
+// console.log({ player: playerCentre, playerCentre });
+
+
 const enemies = [];
 const spawnState = {
     lastSpawnTime: 0
@@ -125,7 +129,7 @@ const enemy = {
     y: 20,
     width: 20,
     height: 20,
-    speed: 200,
+    speed: 100,
     health: 100,
     state: "patrol",
     hitbox: {
@@ -134,8 +138,8 @@ const enemy = {
         width: 20,
         height: 20,
     },
-    direction: { x: 1, y: 0 },
     patrolRadius: 5 * cells,
+
 };
 
 const generateId = () => {
@@ -203,7 +207,7 @@ const create = (biomeMap, decorationMap) => {
     const name = selectWeightedOption(biomes[currentBiome].enemies);
     const spawnPosition = { x: candidate.x, y: candidate.y };
 
-    return { ...enemy, ...candidate, id: getId(), name, ...enemyTypes[name], spawnPosition };
+    return { ...enemy, direction: { x: 1, y: 0 }, directionTimer: 0, ...candidate, id: getId(), name, ...enemyTypes[name], spawnPosition };
 };
 
 const spawnEnemies = (biomeMap, decorationMap) => {
@@ -216,8 +220,28 @@ const spawnEnemies = (biomeMap, decorationMap) => {
         const enemy = create(biomeMap, decorationMap);
         if (enemy) enemies.push(enemy)
     });
-    console.log(enemies);
+    console.log(enemies.length);
 
+}
+
+const updateEnemy = (enemy, dt) => {
+    enemy.directionTimer += dt;
+    const distanceFromPlayer = distanceBtwnTwoEntities(player, enemy);
+    if (distanceFromPlayer <= 25 * cells) {
+        enemy.state = "chase";
+        enemy.direction = { x: getDirection(player.x - enemy.x), y: getDirection(player.y - enemy.y) };
+    }
+
+    if (enemy.state === "patrol") {
+        const distanceFromSpwan = distanceBtwnTwoEntities(enemy.spawnPosition, enemy);
+        if (enemy.directionTimer >= 2 || distanceFromSpwan > 30 * cells) {
+            enemy.directionTimer = 0;
+            enemy.direction.x = r.GetRandomValue(-1, 1);
+            enemy.direction.y = r.GetRandomValue(-1, 1);
+        }
+    }
+    enemy.x = enemy.x + enemy.direction.x * enemy.speed * dt;
+    enemy.y = enemy.y + enemy.direction.y * enemy.speed * dt;
 }
 
 const updateEnemies = (biomeMap, decorationMap) => {
@@ -226,6 +250,9 @@ const updateEnemies = (biomeMap, decorationMap) => {
         spawnEnemies(biomeMap, decorationMap)
         spawnState.lastSpawnTime = elapsedTime;
     }
+
+    const dt = r.GetFrameTime();
+    enemies.forEach(enemy => updateEnemy(enemy, dt));
 }
 
 const drawEnemies = () => {
