@@ -225,7 +225,7 @@ function updatePlayer(camera, decorationMap, decorationProperties) {
     } else {
         player.count = 0;
         player.frameTimer = 0;
-    }
+    };
 }
 
 const drawPlayer = (mc, player) => {
@@ -249,4 +249,4 @@ const drawPlayer = (mc, player) => {
         r.WHITE
     );
 }
-module.exports = { player, updatePlayer, drawPlayer };
+module.exports = { player, updatePlayer, drawPlayer, getIndex };

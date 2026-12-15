@@ -4,7 +4,7 @@ const { tiles } = require("./tiles");
 const { drawPlayer, player } = require("./player");
 
 const loadTextures = () => {
-    const mc = r.LoadTexture("./assets/adventurer.png");
+    const mc = r.LoadTexture("./assets/modernRaj.png");
     const texture = r.LoadTexture("./assets/biomeee.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");
 

@@ -6,6 +6,7 @@ const { updatePlayer } = require("./player");
 const { createCamera, updateCamera } = require("./camera");
 const { loadTextures, drawWorld } = require("./drawing");
 const { getDecorationProperties } = require("./biomes");
+const { updateEnemies, drawEnemies } = require("./enemies");
 
 function running() {
     return !r.WindowShouldClose();
@@ -24,12 +25,13 @@ function setup() {
     const camera = createCamera();
     const decorationProperties = getDecorationProperties();
 
-    return { camera, decorationMap, terrainMap, textures, decorationProperties };
+    return { camera, decorationMap, terrainMap, textures, decorationProperties, biomeMap };
 }
 
-function update({ camera, decorationMap, decorationProperties }) {
+function update({ camera, decorationMap, decorationProperties, biomeMap }) {
     updatePlayer(camera, decorationMap, decorationProperties);
     updateCamera(camera);
+    updateEnemies(biomeMap, decorationMap);
 }
 
 function draw(w) {
@@ -38,6 +40,7 @@ function draw(w) {
     r.BeginMode2D(w.camera);
 
     drawWorld(w);
+    drawEnemies();
 
     r.EndMode2D();
     r.EndDrawing();
