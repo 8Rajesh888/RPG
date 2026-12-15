@@ -138,7 +138,7 @@ const enemy = {
         width: 20,
         height: 20,
     },
-    patrolRadius: 5 * cells,
+    patrolRadius: 10 * cells,
 
 };
 
@@ -220,8 +220,6 @@ const spawnEnemies = (biomeMap, decorationMap) => {
         const enemy = create(biomeMap, decorationMap);
         if (enemy) enemies.push(enemy)
     });
-    console.log(enemies.length);
-
 }
 
 const updateEnemy = (enemy, dt) => {
@@ -241,14 +239,22 @@ const updateEnemy = (enemy, dt) => {
         const distanceFromSpwan = distanceBtwnTwoEntities(enemy.patrolPosition, enemy);
         if (distanceFromSpwan > enemy.patrolRadius) {
             enemy.directionTimer = 0;
-            enemy.direction = { x: getDirection(enemy.patrolPosition.x - enemy.x), y: getDirection(enemy.patrolPosition.y - enemy.y) };
-        };
 
-        if (enemy.directionTimer >= 2) {
+            enemy.direction = {
+                x: getDirection(enemy.patrolPosition.x - enemy.x),
+                y: getDirection(enemy.patrolPosition.y - enemy.y)
+            };
+        } else if (enemy.directionTimer >= 2) {
             enemy.directionTimer = 0;
-            enemy.direction.x = r.GetRandomValue(-1, 1);
-            enemy.direction.y = r.GetRandomValue(-1, 1);
-        };
+            enemy.direction = {
+                x: r.GetRandomValue(-1, 1),
+                y: r.GetRandomValue(-1, 1),
+            };
+            const magnitude = Math.sqrt(enemy.direction.x ** 2 + enemy.direction.y ** 2);
+            if (magnitude > 0) {
+                enemy.direction = { x: enemy.direction.x / magnitude, y: enemy.direction.y / magnitude };
+            }
+        }
     }
 
     enemy.x = enemy.x + enemy.direction.x * enemy.speed * dt;
