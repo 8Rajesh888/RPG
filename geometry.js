@@ -7,11 +7,14 @@ const sqrt = (n) => {
 }
 
 const distanceBtwnTwoEntities = (entity1, entity2) => {
-    return sqrt(sqr((entity1.x - entity2.x)) + sqr((entity1.y - entity2.y)));
+    const centreOfEntity1 = getCentre(entity1);
+    const centreOfEntity2 = getCentre(entity2);
+
+    return sqrt(sqr((centreOfEntity1.x - centreOfEntity2.x)) + sqr((centreOfEntity1.y - centreOfEntity2.y)));
 }
 
-const getCenter = (center, centerofrect, size) => {
-    return center + (centerofrect - size) / 2;
+const distanceBtwnTwoPoints = (point1, point2) => {
+    return sqrt(sqr((point1.x - point2.x)) + sqr((point1.y - point2.y)));
 }
 
 const range = x => [..." ".repeat(x)].map((x) => x);
@@ -27,7 +30,8 @@ const getCentre = entity => ({
     y: entity.y + entity.hitbox.y + entity.hitbox.height / 2,
 })
 
+
 module.exports = {
-    getCenter, distanceBtwnTwoEntities, range, getDirection, getCentre
+    distanceBtwnTwoEntities, range, getDirection, getCentre, distanceBtwnTwoPoints
 
 }

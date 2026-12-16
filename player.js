@@ -237,8 +237,8 @@ const drawPlayer = (mc, player) => {
         mc,
         frame.source,
         r.Rectangle(
-            Math.round(player.x) + frame.width * playerScale / 5,
-            Math.round(player.y) + frame.height * playerScale / 2,
+            Math.round(player.x),
+            Math.round(player.y),
             frame.width * playerScale,
             frame.height * playerScale
         ),
