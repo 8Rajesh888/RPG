@@ -31,7 +31,7 @@ function setup() {
 function update({ camera, decorationMap, decorationProperties, biomeMap }) {
     updatePlayer(camera, decorationMap, decorationProperties);
     updateCamera(camera);
-    updateEnemies(biomeMap, decorationMap);
+    updateEnemies(biomeMap, decorationMap, decorationProperties);
 }
 
 function draw(w) {

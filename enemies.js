@@ -1,6 +1,6 @@
 const r = require("raylib");
 const { selectWeightedOption, biomes } = require("./biomes");
-const { distanceBtwnTwoEntities, range, getDirection, distanceBtwnTwoPoints } = require("./geometry");
+const { distanceBtwnTwoEntities, range, getDirection, distanceBtwnTwoPoints, getCentre } = require("./geometry");
 const { enemySpawnConfig, rows, cols, cells } = require("./config");
 const { player, getIndex } = require("./player");
 
@@ -195,6 +195,7 @@ const create = (biomeMap, decorationMap) => {
         };
         const candidateXGrid = getIndex(candidate.x, cells);
         const candidateYGrid = getIndex(candidate.y, cells);
+        // if (!(biomeMap[candidateYGrid]) || !(biomeMap[candidateYGrid][candidateXGrid])) continue;
         const currentBiome = biomeMap[candidateYGrid][candidateXGrid];
         const name = selectWeightedOption(biomes[currentBiome].enemies);
         const enemyConfig = enemyTypes[name];
@@ -221,12 +222,15 @@ const spawnEnemies = (biomeMap, decorationMap) => {
     });
 }
 
-const updateEnemy = (enemy, dt) => {
+const updateEnemy = (enemy, dt, decorationMap, decorationProperties) => {
     enemy.directionTimer += dt;
     const distanceFromPlayer = distanceBtwnTwoEntities(player, enemy);
+
     if (distanceFromPlayer <= 25 * cells) {
         enemy.state = "chase";
-        enemy.direction = { x: getDirection(player.x - enemy.x), y: getDirection(player.y - enemy.y) };
+        const playerCentre = getCentre(player);
+        const enemyCentre = getCentre(enemy);
+        enemy.direction = { x: getDirection(playerCentre.x - enemyCentre.x), y: getDirection(playerCentre.y - enemyCentre.y) };
         const magnitude = Math.sqrt(enemy.direction.x ** 2 + enemy.direction.y ** 2);
         if (magnitude > 0) {
             enemy.direction = { x: enemy.direction.x / magnitude, y: enemy.direction.y / magnitude };
@@ -250,7 +254,7 @@ const updateEnemy = (enemy, dt) => {
             const magnitude = Math.sqrt(enemy.direction.x ** 2 + enemy.direction.y ** 2);
             if (magnitude > 0) {
                 enemy.direction = { x: enemy.direction.x / magnitude, y: enemy.direction.y / magnitude };
-            }
+            };
         } else if (enemy.directionTimer >= 2) {
             enemy.directionTimer = 0;
             enemy.direction = {
@@ -264,11 +268,83 @@ const updateEnemy = (enemy, dt) => {
         }
     }
 
-    enemy.x = enemy.x + enemy.direction.x * enemy.speed * dt;
-    enemy.y = enemy.y + enemy.direction.y * enemy.speed * dt;
+    const nextX = enemy.x + enemy.direction.x * enemy.speed * dt;
+    const nextY = enemy.y + enemy.direction.y * enemy.speed * dt;
+
+    const leftX = nextX + enemy.hitbox.x;
+    const rightX = leftX + enemy.hitbox.width;
+    const topX = enemy.y + enemy.hitbox.y;
+    const bottomX = topX + enemy.hitbox.height;
+
+    const leftY = enemy.x + enemy.hitbox.x;
+    const rightY = leftY + enemy.hitbox.width;
+    const topY = nextY + enemy.hitbox.y;
+    const bottomY = topY + enemy.hitbox.height;
+
+    const minX = Math.min(leftX, rightX, leftY, rightY);
+    const maxX = Math.max(leftX, rightX, leftY, rightY);
+
+    const minY = Math.min(topY, bottomY, topX, bottomX);
+    const maxY = Math.max(topY, bottomY, topX, bottomX);
+
+    const padding = 2;
+
+    const firstCol = Math.max(0, Math.floor(minX / cells) - padding);
+    const lastCol = Math.min(cols - 1, Math.floor(maxX / cells) + padding);
+    const firstRow = Math.max(0, Math.floor(minY / cells) - padding);
+    const lastRow = Math.min(rows - 1, Math.floor(maxY / cells) + padding);
+
+    const enemyRectX = r.Rectangle(
+        nextX + enemy.hitbox.x,
+        enemy.y + enemy.hitbox.y,
+        enemy.hitbox.width,
+        enemy.hitbox.height
+    );
+
+    const enemyRectY = r.Rectangle(
+        enemy.x + enemy.hitbox.x,
+        nextY + enemy.hitbox.y,
+        enemy.hitbox.width,
+        enemy.hitbox.height
+    );
+
+    let isCollidedX = false;
+    let isCollidedY = false;
+
+    for (let row = firstRow; row <= lastRow; row++) {
+        for (let col = firstCol; col <= lastCol; col++) {
+            if (row < 0 || col < 0 || row >= rows || col >= cols) continue;
+            const dec = decorationMap[row][col];
+            if (!dec) continue;
+
+            const properties = decorationProperties[dec];
+            const decorationHitbox = properties.hitbox
+            if (!properties.collision) continue;
+
+            const worldX = col * cells + decorationHitbox.x;
+            const worldY = row * cells + decorationHitbox.y;
+            const decRect = r.Rectangle(worldX, worldY, decorationHitbox.width, decorationHitbox.height)
+            if (r.CheckCollisionRecs(enemyRectX, decRect)) {
+                isCollidedX |= true;
+            }
+            if (r.CheckCollisionRecs(enemyRectY, decRect)) {
+                isCollidedY |= true;
+            }
+        }
+    }
+
+    const isOutOfBoundsX = leftX < 0 || rightX > cols * cells;
+    const isOutOfBoundsY = topY < 0 || bottomY > rows * cells;
+
+    if (!(isCollidedX || isOutOfBoundsX)) {
+        enemy.x += nextX - enemy.x;
+    }
+    if (!(isCollidedY || isOutOfBoundsY)) {
+        enemy.y += nextY - enemy.y;
+    }
 }
 
-const updateEnemies = (biomeMap, decorationMap) => {
+const updateEnemies = (biomeMap, decorationMap, decorationProperties) => {
     const elapsedTime = r.GetTime();
     if (elapsedTime - spawnState.lastSpawnTime >= enemySpawnConfig.spawnInterval) {
         spawnEnemies(biomeMap, decorationMap)
@@ -276,7 +352,7 @@ const updateEnemies = (biomeMap, decorationMap) => {
     }
 
     const dt = r.GetFrameTime();
-    enemies.forEach(enemy => updateEnemy(enemy, dt));
+    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties));
 }
 
 const drawEnemies = () => {
