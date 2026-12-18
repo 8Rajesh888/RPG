@@ -141,11 +141,9 @@ const enemy = {
 
 const generateId = () => {
     let id = 0;
-    const getId = () => {
-        return id++;
-    }
-    return getId;
+    return () => id++;
 }
+
 const getId = generateId();
 
 const isFarFromOtherEnemies = (candidate) => {
