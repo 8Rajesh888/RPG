@@ -2,7 +2,8 @@ const r = require("raylib");
 const { selectWeightedOption, biomes } = require("./biomes");
 const { distanceBtwnTwoEntities, range, getDirection, distanceBtwnTwoPoints, getCentre } = require("./geometry");
 const { enemySpawnConfig, rows, cols, cells } = require("./config");
-const { player, getIndex } = require("./player");
+const { getIndex } = require("./player");
+const { findPath } = require("./pathFinding");
 
 const enemies = [];
 const spawnState = {
@@ -153,7 +154,7 @@ const isFarFromOtherEnemies = (candidate) => {
     });
 };
 
-const isValidSpawnPosition = (enemy, decorationMap) => {
+const isValidSpawnPosition = (enemy, decorationMap, player) => {
     const distance = distanceBtwnTwoEntities(player, enemy);
     const isValidSpawnDistance =
         distance >= enemySpawnConfig.minSpawnDistance * cells &&
@@ -178,7 +179,7 @@ const isValidSpawnPosition = (enemy, decorationMap) => {
     return isValidSpawnDistance && isFarFromOtherEnemies(enemy) && !isOutOfBounds && !isOverlappingDecoration;
 };
 
-const create = (biomeMap, decorationMap) => {
+const create = (biomeMap, decorationMap, player) => {
     let candidate = null;
     let attempts = 0;
     const maxAttempts = 50;
@@ -193,75 +194,175 @@ const create = (biomeMap, decorationMap) => {
         };
         const candidateXGrid = getIndex(candidate.x, cells);
         const candidateYGrid = getIndex(candidate.y, cells);
-        // if (!(biomeMap[candidateYGrid]) || !(biomeMap[candidateYGrid][candidateXGrid])) continue;
+        if (!(biomeMap[candidateYGrid]) || !(biomeMap[candidateYGrid][candidateXGrid])) { continue };
         const currentBiome = biomeMap[candidateYGrid][candidateXGrid];
         const name = selectWeightedOption(biomes[currentBiome].enemies);
         const enemyConfig = enemyTypes[name];
         candidate = { ...candidate, ...enemyConfig, name };
 
         attempts++;
-    } while (!isValidSpawnPosition(candidate, decorationMap) && attempts < maxAttempts);
+    } while (!isValidSpawnPosition(candidate, decorationMap, player) && attempts < maxAttempts);
 
-    if (!isValidSpawnPosition(candidate, decorationMap)) return null;
+    if (!isValidSpawnPosition(candidate, decorationMap, player)) return null;
     const patrolPosition = { x: candidate.x, y: candidate.y };
 
-    return { ...enemy, direction: { x: 1, y: 0 }, directionTimer: 0, ...candidate, id: getId(), patrolPosition };
+
+    return {
+        ...enemy,
+        direction: { x: 1, y: 0 },
+        directionTimer: 0,
+        ...candidate,
+        id: getId(),
+        patrolPosition,
+        path: [],
+        pathIndex: 0,
+        lastPathTarget: null,
+    };
 };
 
-const spawnEnemies = (biomeMap, decorationMap) => {
+const getGridPosition = (entity) => {
+    const centre = getCentre(entity);
+
+    return {
+        x: getIndex(centre.x, cells),
+        y: getIndex(centre.y, cells)
+    };
+};
+
+function hasPlayerMoved(lastPathTarget, player) {
+    if (!lastPathTarget) return true;
+
+    const playerPos = getGridPosition(player);
+    const distance = distanceBtwnTwoPoints(lastPathTarget, playerPos);
+
+    return distance > 5;
+}
+
+const spawnEnemies = (biomeMap, decorationMap, player) => {
     const { minSpawnCount, maxSpawnCount } = enemySpawnConfig;
     if (enemies.length >= enemySpawnConfig.maxEnemies) return
     const random = r.GetRandomValue(minSpawnCount, maxSpawnCount);
     const noOfEnemies = random + enemies.length > enemySpawnConfig.maxEnemies ? enemySpawnConfig.maxEnemies - enemies.length : random;
 
     range(noOfEnemies).forEach(() => {
-        const enemy = create(biomeMap, decorationMap);
+        const enemy = create(biomeMap, decorationMap, player);
+        // console.log(enemy);
+
         if (enemy) enemies.push(enemy)
     });
 }
 
-const updateEnemy = (enemy, dt, decorationMap, decorationProperties) => {
+const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isWalkable) => {
     enemy.directionTimer += dt;
+
     const distanceFromPlayer = distanceBtwnTwoEntities(player, enemy);
 
+    // CHASE: Calculate or recalculate path
     if (distanceFromPlayer <= 25 * cells) {
-        enemy.state = "chase";
-        const playerCentre = getCentre(player);
-        const enemyCentre = getCentre(enemy);
-        enemy.direction = { x: getDirection(playerCentre.x - enemyCentre.x), y: getDirection(playerCentre.y - enemyCentre.y) };
-        const magnitude = Math.sqrt(enemy.direction.x ** 2 + enemy.direction.y ** 2);
-        if (magnitude > 0) {
-            enemy.direction = { x: enemy.direction.x / magnitude, y: enemy.direction.y / magnitude };
-        }
-    }
 
-    if (distanceFromPlayer > 25 * cells && enemy.state === "chase") {
+        if (
+            enemy.state !== "chase" ||
+            hasPlayerMoved(enemy.lastPathTarget, player)
+        ) {
+            enemy.state = "chase";
+
+            const playerPos = getGridPosition(player);
+            const enemyPos = getGridPosition(enemy);
+
+            enemy.lastPathTarget = playerPos;
+            enemy.path = findPath(enemyPos, playerPos, isWalkable);
+            enemy.pathIndex = enemy.path ? 1 : 0;
+        }
+
+    } else if (enemy.state === "chase") {
+        // RETURN TO PATROL
         enemy.state = "patrol";
+        enemy.path = [];
+        enemy.pathIndex = 0;
+        enemy.lastPathTarget = null;
+        enemy.direction = { x: 0, y: 0 };
         enemy.patrolPosition = r.Vector2(enemy.x, enemy.y);
     }
 
+    // FOLLOW A* PATH
+    if (enemy.state === "chase") {
+        const target = enemy.path?.[enemy.pathIndex];
+
+        if (!target) {
+            enemy.direction = { x: 0, y: 0 };
+        } else {
+            const enemyCentre = getCentre(enemy);
+
+            const targetX = (target.x + 0.5) * cells;
+            const targetY = (target.y + 0.5) * cells;
+
+            const dx = targetX - enemyCentre.x;
+            const dy = targetY - enemyCentre.y;
+
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < 3) {
+                enemy.pathIndex++;
+            }
+
+            const nextTarget = enemy.path[enemy.pathIndex];
+
+            if (!nextTarget) {
+                enemy.direction = { x: 0, y: 0 };
+            } else {
+                const nextX = (nextTarget.x + 0.5) * cells;
+                const nextY = (nextTarget.y + 0.5) * cells;
+
+                enemy.direction = {
+                    x: getDirection(nextX - enemyCentre.x),
+                    y: getDirection(nextY - enemyCentre.y)
+                };
+
+                const magnitude = Math.hypot(
+                    enemy.direction.x,
+                    enemy.direction.y
+                );
+
+                if (magnitude > 0) {
+                    enemy.direction.x /= magnitude;
+                    enemy.direction.y /= magnitude;
+                }
+            }
+        }
+    }
+
+    // PATROL
     if (enemy.state === "patrol") {
-        const distanceFromSpwan = distanceBtwnTwoPoints(enemy.patrolPosition, enemy);
-        if (distanceFromSpwan > enemy.patrolRadius) {
+        const distanceFromSpawn = distanceBtwnTwoPoints(enemy.patrolPosition, enemy);
+
+        if (distanceFromSpawn > enemy.patrolRadius) {
             enemy.directionTimer = 0;
 
             enemy.direction = {
                 x: getDirection(enemy.patrolPosition.x - enemy.x),
                 y: getDirection(enemy.patrolPosition.y - enemy.y)
             };
-            const magnitude = Math.sqrt(enemy.direction.x ** 2 + enemy.direction.y ** 2);
+
+            const magnitude = Math.hypot(enemy.direction.x, enemy.direction.y);
+
             if (magnitude > 0) {
-                enemy.direction = { x: enemy.direction.x / magnitude, y: enemy.direction.y / magnitude };
-            };
+                enemy.direction.x /= magnitude;
+                enemy.direction.y /= magnitude;
+            }
+
         } else if (enemy.directionTimer >= 2) {
             enemy.directionTimer = 0;
+
             enemy.direction = {
                 x: r.GetRandomValue(-1, 1),
-                y: r.GetRandomValue(-1, 1),
+                y: r.GetRandomValue(-1, 1)
             };
-            const magnitude = Math.sqrt(enemy.direction.x ** 2 + enemy.direction.y ** 2);
+
+            const magnitude = Math.hypot(enemy.direction.x, enemy.direction.y);
+
             if (magnitude > 0) {
-                enemy.direction = { x: enemy.direction.x / magnitude, y: enemy.direction.y / magnitude };
+                enemy.direction.x /= magnitude;
+                enemy.direction.y /= magnitude;
             }
         }
     }
@@ -342,15 +443,15 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties) => {
     }
 }
 
-const updateEnemies = (biomeMap, decorationMap, decorationProperties) => {
+const updateEnemies = (biomeMap, decorationMap, decorationProperties, player, isWalkable) => {
     const elapsedTime = r.GetTime();
     if (elapsedTime - spawnState.lastSpawnTime >= enemySpawnConfig.spawnInterval) {
-        spawnEnemies(biomeMap, decorationMap)
+        spawnEnemies(biomeMap, decorationMap, player)
         spawnState.lastSpawnTime = elapsedTime;
     }
 
     const dt = r.GetFrameTime();
-    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties));
+    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, player, isWalkable));
 }
 
 const drawEnemies = () => {

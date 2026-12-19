@@ -8,7 +8,7 @@ console.log = myLog;
 
 const dbg = x => console.log(x) || x;
 
-const player = {
+const createPlayer = () => ({
     x: (cols / 2) * cells,
     y: (rows / 2) * cells,
 
@@ -29,7 +29,7 @@ const player = {
     scale: 0.2,
     frameTimer: 0,
     frameDuration: 0.12,
-};
+});
 
 const getIndex = (x, dim) => (Math.floor(x / dim));
 
@@ -135,7 +135,7 @@ function createFrames() {
 
 const frames = createFrames();
 
-function updatePlayer(camera, decorationMap, decorationProperties) {
+function updatePlayer(camera, decorationMap, decorationProperties, player) {
     const dt = r.GetFrameTime();
 
     let moveX = 0;
@@ -250,4 +250,4 @@ const drawPlayer = (mc, player) => {
         r.WHITE
     );
 }
-module.exports = { player, updatePlayer, drawPlayer, getIndex };
+module.exports = { createPlayer, updatePlayer, drawPlayer, getIndex };

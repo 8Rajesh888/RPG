@@ -2,11 +2,12 @@ const r = require("raylib");
 const { screenWidth, screenHeight } = require("./config");
 const { generateClimateMaps } = require("./noise");
 const { generateBiomeMap, generateTerrainMaps } = require("./terrain");
-const { updatePlayer } = require("./player");
+const { updatePlayer, createPlayer } = require("./player");
 const { createCamera, updateCamera } = require("./camera");
 const { loadTextures, drawWorld } = require("./drawing");
 const { getDecorationProperties } = require("./biomes");
 const { updateEnemies, drawEnemies } = require("./enemies");
+const { setFunctions } = require("./pathFinding");
 
 function running() {
     return !r.WindowShouldClose();
@@ -16,22 +17,24 @@ function setup() {
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screenWidth, screenHeight, "biomes");
-    r.SetTargetFPS(200);
+    r.SetTargetFPS(60);
 
     const textures = loadTextures();
     const { temperatureMap, moistureMap } = generateClimateMaps();
     const biomeMap = generateBiomeMap(temperatureMap, moistureMap);
     const { terrainMap, decorationMap } = generateTerrainMaps(biomeMap);
-    const camera = createCamera();
+    const player = createPlayer();
+    const camera = createCamera(player);
     const decorationProperties = getDecorationProperties();
+    const { isWalkable } = setFunctions(decorationMap, decorationProperties)
 
-    return { camera, decorationMap, terrainMap, textures, decorationProperties, biomeMap };
+    return { camera, decorationMap, terrainMap, textures, decorationProperties, biomeMap, player, isWalkable };
 }
 
-function update({ camera, decorationMap, decorationProperties, biomeMap }) {
-    updatePlayer(camera, decorationMap, decorationProperties);
-    updateCamera(camera);
-    updateEnemies(biomeMap, decorationMap, decorationProperties);
+function update({ camera, decorationMap, decorationProperties, biomeMap, player, isWalkable }) {
+    updatePlayer(camera, decorationMap, decorationProperties, player);
+    updateCamera(camera, player);
+    updateEnemies(biomeMap, decorationMap, decorationProperties, player, isWalkable);
 }
 
 function draw(w) {

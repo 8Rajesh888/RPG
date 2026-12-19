@@ -1,10 +1,10 @@
 const r = require("raylib");
 const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
-const { drawPlayer, player } = require("./player");
+const { drawPlayer } = require("./player");
 
 const loadTextures = () => {
-    const mc = r.LoadTexture("./assets/modernRaj.png");
+    const mc = r.LoadTexture("./assets/classic.png");
     const texture = r.LoadTexture("./assets/biomeee.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");
 
@@ -122,14 +122,15 @@ const getScreenDimensions = (camera) => {
 };
 
 const drawWorld = (w) => {
-    const { terrainMap, decorationMap, textures, camera, decorationProperties } = w;
+    const { terrainMap, decorationMap, textures, camera, decorationProperties, player } = w;
     const { mc, texture, cactusTexture } = textures;
 
     const { startRow, endRow, startCol, endCol } = getScreenDimensions(camera);
 
 
     drawTerrain(startRow, endRow, startCol, endCol, terrainMap, texture);
-    drawProps(startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture);
+    if (w.camera.zoom >= 1)
+        drawProps(startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture);
     drawPlayer(mc, player);
 
 }

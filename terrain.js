@@ -54,16 +54,17 @@ function generateTerrainMaps(biomeMap) {
             const terrain = selectWeightedOption(config.terrain);
             let decoration = null;
 
-            if (Math.random() < config.decorationChance) {
+            if (Math.random() < config.decorationChance || biome === "temperateForest") {
                 const selected = selectWeightedOption(config.decorations);
 
-                if (selected === "treeGreen") {
-                    if (shouldPlaceTree(decorationMap, y, x)) {
-                        decoration = selected;
-                    }
-                } else {
-                    decoration = selected;
-                }
+                // if (biome === "temperateForestn") {
+
+                //         decoration = selected;
+                //     }
+                // } else {
+                //     decoration = selected;
+                // }
+                decoration = selected;
             }
 
             terrainRow.push(terrain);

@@ -1,17 +1,16 @@
 const r = require("raylib");
 const { followSpeed } = require("./config");
-const { player } = require("./player");
 
-function createCamera() {
+function createCamera(player) {
     return r.Camera2D(
         r.Vector2(0, 0),
         r.Vector2(player.x, player.y),
         0,
-        1
+        5
     );
 }
 
-function updateCamera(camera) {
+function updateCamera(camera, player) {
     const dt = r.GetFrameTime();
     const zoomSpeed = 1.5;
 
@@ -23,7 +22,7 @@ function updateCamera(camera) {
         camera.zoom *= Math.exp(-zoomSpeed * dt);
     }
 
-    camera.zoom = Math.max(0.5, Math.min(32, camera.zoom));
+    camera.zoom = Math.max(0.15, Math.min(32, camera.zoom));
 
     if (r.IsKeyDown(r.KEY_ONE)) {
         camera.rotation = (camera.rotation + 1) % 360;
