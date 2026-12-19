@@ -161,9 +161,9 @@ const isValidSpawnPosition = (enemy, decorationMap, player) => {
         distance <= enemySpawnConfig.maxSpawnDistance * cells;
     const isOutOfBounds =
         enemy.x < 0 ||
-        enemy.x > cols * cells ||
+        enemy.x >= cols * cells ||
         enemy.y < 0 ||
-        enemy.y > rows * cells;
+        enemy.y >= rows * cells;
 
     const enemyXGrid = getIndex(enemy.x, cells);
     const enemyYGrid = getIndex(enemy.y, cells);
@@ -194,7 +194,10 @@ const create = (biomeMap, decorationMap, player) => {
         };
         const candidateXGrid = getIndex(candidate.x, cells);
         const candidateYGrid = getIndex(candidate.y, cells);
-        if (!(biomeMap[candidateYGrid]) || !(biomeMap[candidateYGrid][candidateXGrid])) { continue };
+        if (!(biomeMap[candidateYGrid]) || !(biomeMap[candidateYGrid][candidateXGrid])) {
+            attempts++;
+            continue
+        };
         const currentBiome = biomeMap[candidateYGrid][candidateXGrid];
         const name = selectWeightedOption(biomes[currentBiome].enemies);
         const enemyConfig = enemyTypes[name];
@@ -235,7 +238,7 @@ function hasPlayerMoved(lastPathTarget, player) {
     const playerPos = getGridPosition(player);
     const distance = distanceBtwnTwoPoints(lastPathTarget, playerPos);
 
-    return distance > 5;
+    return distance >= 5;
 }
 
 const spawnEnemies = (biomeMap, decorationMap, player) => {
@@ -266,12 +269,22 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
         ) {
             enemy.state = "chase";
 
+            const previousTarget = enemy.lastPathTarget;
+
             const playerPos = getGridPosition(player);
             const enemyPos = getGridPosition(enemy);
 
-            enemy.lastPathTarget = playerPos;
             enemy.path = findPath(enemyPos, playerPos, isWalkable);
-            enemy.pathIndex = enemy.path ? 1 : 0;
+
+            console.log("NEW PATH GENERATED", {
+                enemyId: enemy.id,
+                previousTarget,
+                newTarget: playerPos,
+                pathLength: enemy.path?.length
+            });
+
+            enemy.lastPathTarget = playerPos;
+            enemy.pathIndex = enemy.path?.length > 1 ? 1 : 0;
         }
 
     } else if (enemy.state === "chase") {

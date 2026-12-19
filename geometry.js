@@ -14,8 +14,11 @@ const distanceBtwnTwoEntities = (entity1, entity2) => {
 }
 
 const distanceBtwnTwoPoints = (point1, point2) => {
-    return sqrt(sqr((point1.x - point2.x)) + sqr((point1.y - point2.y)));
-}
+    return Math.hypot(
+        point1.x - point2.x,
+        point1.y - point2.y
+    );
+};
 
 const range = x => [..." ".repeat(x)].map((x) => x);
 
