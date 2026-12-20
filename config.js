@@ -16,7 +16,7 @@ const enemySpawnConfig = {
     maxSpawnCount: 3,
     minSpawnDistance: 20,
     maxSpawnDistance: 50,
-    maxEnemies: 20,
+    maxEnemies: 50,
 };
 
 module.exports = {
