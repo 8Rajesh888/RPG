@@ -2,6 +2,13 @@ const r = require("raylib");
 const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 
+const DEBUG = true;
+const oldLog = console.log;
+const myLog = x => DEBUG && oldLog(x);
+console.log = myLog;
+
+const dbg = x => console.log(x) || x;
+
 const loadTextures = () => {
     const mc = r.LoadTexture("./assets/classic.png");
     const texture = r.LoadTexture("./assets/biomeee.png");
@@ -123,7 +130,7 @@ const getScreenDimensions = (camera) => {
 
 const drawWorld = (w) => {
     const { terrainMap, decorationMap, textures, camera, decorationProperties, player } = w;
-    const { mc, texture, cactusTexture, textureFlat } = textures;
+    const { texture, cactusTexture, textureFlat } = textures;
 
     const { startRow, endRow, startCol, endCol } = getScreenDimensions(camera);
 

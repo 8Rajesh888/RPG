@@ -14,7 +14,7 @@ function generateBiomeMap(temperatureMap, moistureMap) {
         biomeMap.push(row);
     }
 
-    return smoothBiomeMap(smoothBiomeMap(smoothBiomeMap(biomeMap)));
+    return smoothBiomeMap(biomeMap);
 }
 
 function generateTerrainMaps(biomeMap) {

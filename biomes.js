@@ -3,23 +3,23 @@ const { cells } = require("./config");
 const getBiome = (temperature, moisture) => {
 
     if (temperature < 0.1) {
-        return "tundra";
+        return "0";
     }
 
     if (temperature < 0.38) {
-        return "taiga";
+        return "1";
     }
 
     if (temperature >= 0.48 && moisture < 0.18) {
-        return "desert";
+        return "2";
     }
 
     if (moisture < 0.38) {
-        return "shrubland";
+        return "3";
     }
 
     if (temperature >= 0.70 && moisture >= 0.70) {
-        return "tropicalRainforest";
+        return "4";
     }
 
     if (
@@ -27,10 +27,10 @@ const getBiome = (temperature, moisture) => {
         temperature < 0.65 &&
         moisture >= 0.70
     ) {
-        return "temperateForest";
+        return "5";
     }
 
-    return "grassland";
+    return "6";
 };
 
 
@@ -94,7 +94,7 @@ const selectWeightedOption = (options) => {
 };
 
 const biomes = {
-    tundra: {
+    0: {
         terrain: [
             { name: "snow", weight: 80 },
             { name: "ice", weight: 20 }
@@ -133,7 +133,7 @@ const biomes = {
         enemySpawnChance: 0.05,
     },
 
-    taiga: {
+    1: {
         terrain: [
             { name: "snow", weight: 50 },
             { name: "flowerGrass", weight: 35 },
@@ -181,7 +181,7 @@ const biomes = {
         enemySpawnChance: 0.06,
     },
 
-    temperateForest: {
+    5: {
         terrain: [
             { name: "flowerGrass", weight: 65 },
             { name: "dirt", weight: 25 },
@@ -243,7 +243,7 @@ const biomes = {
         enemySpawnChance: 0.07,
     },
 
-    tropicalRainforest: {
+    4: {
         terrain: [
             { name: "flowerGrass", weight: 65 },
             { name: "dirt", weight: 35 }
@@ -304,7 +304,7 @@ const biomes = {
         enemySpawnChance: 0.09,
     },
 
-    grassland: {
+    6: {
         terrain: [
             { name: "flowerGrass", weight: 75 },
             { name: "dirt", weight: 20 },
@@ -366,7 +366,7 @@ const biomes = {
         enemySpawnChance: 0.08,
     },
 
-    desert: {
+    2: {
         terrain: [
             { name: "sand", weight: 90 },
             { name: "sandDetail", weight: 10 }
@@ -413,7 +413,7 @@ const biomes = {
         enemySpawnChance: 0.07,
     },
 
-    shrubland: {
+    3: {
         terrain: [
             { name: "flowerGrass", weight: 55 },
             { name: "dirt", weight: 35 },

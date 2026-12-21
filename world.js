@@ -10,7 +10,6 @@ const { updateEnemies, drawEnemies } = require("./enemies");
 const { setFunctions } = require("./pathFinding");
 const { rows, cols, scale, cells } = require("./config");
 
-
 function running() {
     return !r.WindowShouldClose();
 }
@@ -45,7 +44,7 @@ function draw(w) {
     r.ClearBackground(r.BLACK);
     r.BeginMode2D(w.camera);
 
-    drawWorld(w);
+    drawWorld(w); 3
     drawEnemies();
 
     r.EndMode2D();

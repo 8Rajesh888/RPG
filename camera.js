@@ -21,7 +21,7 @@ function updateCamera(dt, camera, player) {
         camera.zoom *= Math.exp(-zoomSpeed * dt);
     }
 
-    camera.zoom = Math.max(0.15, Math.min(32, camera.zoom));
+    camera.zoom = Math.max(0.1, Math.min(32, camera.zoom));
 
     if (r.IsKeyDown(r.KEY_ONE)) {
         camera.rotation = (camera.rotation + 1) % 360;
