@@ -518,9 +518,6 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
     if (!(isCollidedY || isOutOfBoundsY)) {
         enemy.y += nextY - enemy.y;
     }
-
-    // console.log(enemy.pathRetryTimer);
-
 }
 
 const updateEnemies = (biomeMap, decorationMap, decorationProperties, player, isWalkable) => {

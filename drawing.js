@@ -6,9 +6,10 @@ const { drawPlayer } = require("./player");
 const loadTextures = () => {
     const mc = r.LoadTexture("./assets/classic.png");
     const texture = r.LoadTexture("./assets/biomeee.png");
+    const textureFlat = r.LoadTexture("./assets/biome_flat.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");
 
-    return { mc, texture, cactusTexture }
+    return { mc, texture, cactusTexture, textureFlat }
 }
 
 const drawTerrain = (startRow, endRow, startCol, endCol, terrainMap, texture) => {
@@ -123,14 +124,17 @@ const getScreenDimensions = (camera) => {
 
 const drawWorld = (w) => {
     const { terrainMap, decorationMap, textures, camera, decorationProperties, player } = w;
-    const { mc, texture, cactusTexture } = textures;
+    const { mc, texture, cactusTexture, textureFlat } = textures;
 
     const { startRow, endRow, startCol, endCol } = getScreenDimensions(camera);
 
-
-    drawTerrain(startRow, endRow, startCol, endCol, terrainMap, texture);
-    if (w.camera.zoom >= 1)
+    if (w.camera.zoom < 1) {
+        drawTerrain(startRow, endRow, startCol, endCol, terrainMap, textureFlat);
+    } else {
+        drawTerrain(startRow, endRow, startCol, endCol, terrainMap, texture);
         drawProps(startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture);
+    }
+
     drawPlayer(mc, player);
 
 }

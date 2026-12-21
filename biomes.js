@@ -2,32 +2,78 @@ const { cells } = require("./config");
 
 const getBiome = (temperature, moisture) => {
 
-    if (temperature < 0.18) {
+    if (temperature < 0.1) {
         return "tundra";
     }
 
-    if (moisture < 0.30) {
-        return "desert";
-    }
-
-    if (temperature < 0.38 && moisture >= 0.35) {
+    if (temperature < 0.38) {
         return "taiga";
     }
 
-    if (temperature >= 0.68 && moisture >= 0.65) {
+    if (temperature >= 0.48 && moisture < 0.18) {
+        return "desert";
+    }
+
+    if (moisture < 0.38) {
+        return "shrubland";
+    }
+
+    if (temperature >= 0.70 && moisture >= 0.70) {
         return "tropicalRainforest";
     }
 
-    if (temperature >= 0.30 && temperature < 0.68 && moisture >= 0.55) {
+    if (
+        temperature >= 0.40 &&
+        temperature < 0.65 &&
+        moisture >= 0.70
+    ) {
         return "temperateForest";
-    }
-
-    if (temperature >= 0.55 && moisture < 0.38) {
-        return "shrubland";
     }
 
     return "grassland";
 };
+
+
+function smoothBiomeMap(biomeMap) {
+    const rows = biomeMap.length;
+    const cols = biomeMap[0].length;
+
+    const smoothedMap = biomeMap.map(row => [...row]);
+
+    for (let y = 1; y < rows - 1; y++) {
+        for (let x = 1; x < cols - 1; x++) {
+
+            const counts = {};
+
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+
+                    if (dx === 0 && dy === 0) continue;
+
+                    const neighbor = biomeMap[y + dy][x + dx];
+
+                    counts[neighbor] = (counts[neighbor] || 0) + 1;
+                }
+            }
+
+            const currentBiome = biomeMap[y][x];
+
+            const [majorityBiome, majorityCount] =
+                Object.entries(counts)
+                    .sort((a, b) => b[1] - a[1])[0];
+
+            if (
+                majorityBiome !== currentBiome &&
+                majorityCount >= 5
+            ) {
+                smoothedMap[y][x] = majorityBiome;
+            }
+        }
+    }
+
+    return smoothedMap;
+}
+
 
 const selectWeightedOption = (options) => {
     const totalWeight = options.reduce(
@@ -442,4 +488,4 @@ const getDecorationProperties = () => {
     return decorationProperties;
 }
 
-module.exports = { getBiome, selectWeightedOption, biomes, getDecorationProperties };
+module.exports = { getBiome, selectWeightedOption, biomes, getDecorationProperties, smoothBiomeMap };

@@ -8,6 +8,8 @@ const { loadTextures, drawWorld } = require("./drawing");
 const { getDecorationProperties } = require("./biomes");
 const { updateEnemies, drawEnemies } = require("./enemies");
 const { setFunctions } = require("./pathFinding");
+const { rows, cols, scale } = require("./config");
+
 
 function running() {
     return !r.WindowShouldClose();
@@ -20,7 +22,7 @@ function setup() {
     r.SetTargetFPS(60);
 
     const textures = loadTextures();
-    const { temperatureMap, moistureMap } = generateClimateMaps();
+    const { temperatureMap, moistureMap } = generateClimateMaps(rows, cols, scale);
     const biomeMap = generateBiomeMap(temperatureMap, moistureMap);
     const { terrainMap, decorationMap } = generateTerrainMaps(biomeMap);
     const player = createPlayer();

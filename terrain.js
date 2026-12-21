@@ -1,27 +1,5 @@
 const { rows, cols } = require("./config");
-const { getBiome, selectWeightedOption, biomes } = require("./biomes");
-
-function hasWithinRadius(terrain, values, row, col, radius) {
-    for (let y = row - radius; y <= row + radius; y++) {
-        for (let x = col - radius; x <= col + radius; x++) {
-            if (!terrain[y] || terrain[y][x] === undefined) continue;
-            if (values.includes(terrain[y][x])) return true;
-        }
-    }
-    return false;
-}
-
-function shouldPlaceTree(terrain, row, col) {
-    const hasNearbyTree = hasWithinRadius(
-        terrain,
-        ["treeGreen"],
-        row,
-        col,
-        2
-    );
-
-    return hasNearbyTree ? Math.random() < 0.8 : Math.random() < 0.2;
-}
+const { getBiome, selectWeightedOption, biomes, smoothBiomeMap } = require("./biomes");
 
 function generateBiomeMap(temperatureMap, moistureMap) {
     const biomeMap = [];
@@ -36,7 +14,7 @@ function generateBiomeMap(temperatureMap, moistureMap) {
         biomeMap.push(row);
     }
 
-    return biomeMap;
+    return smoothBiomeMap(smoothBiomeMap(smoothBiomeMap(biomeMap)));
 }
 
 function generateTerrainMaps(biomeMap) {
@@ -56,14 +34,6 @@ function generateTerrainMaps(biomeMap) {
 
             if (Math.random() < config.decorationChance || biome === "temperateForest") {
                 const selected = selectWeightedOption(config.decorations);
-
-                // if (biome === "temperateForestn") {
-
-                //         decoration = selected;
-                //     }
-                // } else {
-                //     decoration = selected;
-                // }
                 decoration = selected;
             }
 

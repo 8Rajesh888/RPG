@@ -1,9 +1,11 @@
 const { Noise } = require("noisejs");
-const { rows, cols, scale } = require("./config");
 
-function generateClimateMaps() {
-    const temperatureNoise = new Noise(Math.random());
-    const moistureNoise = new Noise(Math.random());
+function generateClimateMaps(rows, cols, scale) {
+    const seed = Math.random();
+    console.log({ seed });
+
+    const temperatureNoise = new Noise(seed);
+    const moistureNoise = new Noise(seed + 2);
 
     const temperatureMap = [];
     const moistureMap = [];
@@ -13,12 +15,12 @@ function generateClimateMaps() {
         const moistureRow = [];
 
         for (let x = 0; x < cols; x++) {
-            const temperatureValue = temperatureNoise.perlin2(
+            const temperatureValue = temperatureNoise.simplex2(
                 x * scale,
                 y * scale
             );
 
-            const moistureValue = moistureNoise.perlin2(
+            const moistureValue = moistureNoise.simplex2(
                 x * scale,
                 y * scale
             );
