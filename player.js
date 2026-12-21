@@ -1,5 +1,4 @@
 const r = require("raylib");
-const { cols, rows, cells } = require("./config");
 
 const DEBUG = true;
 const oldLog = console.log;
@@ -8,28 +7,180 @@ console.log = myLog;
 
 const dbg = x => console.log(x) || x;
 
-const createPlayer = () => ({
-    x: (cols / 2) * cells,
-    y: (rows / 2) * cells,
+const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc, frames) => {
+    let x = (cols / 2) * cells;
+    let y = (rows / 2) * cells;
 
-    speed: 180,
-    health: 100,
+    let speed = 200;
+    // let health = 100;
 
-    direction: "down",
-    previousDirection: "down",
+    let direction = "down";
+    let previousDirection = "down";
 
-    hitbox: {
+    const hitbox = {
         x: -10,
         y: -10,
         width: 20,
         height: 10
-    },
+    };
 
-    count: 0,
-    scale: 0.1,
-    frameTimer: 0,
-    frameDuration: 0.12,
-});
+    let count = 0;
+    let scale = 0.2;
+    let frameTimer = 0;
+    let frameDuration = 0.12;
+
+    return {
+        draw: () => {
+            {
+                const frame = frames[direction][count];
+
+                r.DrawTexturePro(
+                    mc,
+                    frame.source,
+                    r.Rectangle(
+                        Math.round(x),
+                        Math.round(y),
+                        frame.width * scale,
+                        frame.height * scale
+                    ),
+                    r.Vector2(
+                        frame.anchorX * scale,
+                        frame.anchorY * scale
+                    ),
+                    0,
+                    r.WHITE
+                );
+            }
+        },
+
+        update: (dt) => {
+            let moveX = 0;
+            let moveY = 0;
+
+            if (r.IsKeyDown(r.KEY_W) || r.IsKeyDown(r.KEY_UP)) moveY -= 1;
+            if (r.IsKeyDown(r.KEY_S) || r.IsKeyDown(r.KEY_DOWN)) moveY += 1;
+            if (r.IsKeyDown(r.KEY_A) || r.IsKeyDown(r.KEY_LEFT)) moveX -= 1;
+            if (r.IsKeyDown(r.KEY_D) || r.IsKeyDown(r.KEY_RIGHT)) moveX += 1;
+
+            const length = Math.sqrt(moveX * moveX + moveY * moveY);
+
+            if (length > 0) {
+                moveX /= length;
+                moveY /= length;
+            }
+
+            const nextX = x + moveX * speed * dt;
+            const nextY = y + moveY * speed * dt;
+
+            const leftX = nextX + hitbox.x;
+            const rightX = leftX + hitbox.width;
+            const topX = y + hitbox.y;
+            const bottomX = topX + hitbox.height;
+
+            const leftY = x + hitbox.x;
+            const rightY = leftY + hitbox.width;
+            const topY = nextY + hitbox.y;
+            const bottomY = topY + hitbox.height;
+
+            const minX = Math.min(leftX, rightX, leftY, rightY);
+            const maxX = Math.max(leftX, rightX, leftY, rightY);
+
+            const minY = Math.min(topX, bottomX, topY, bottomY);
+            const maxY = Math.max(topX, bottomX, topY, bottomY);
+
+            const padding = 1;
+
+            const firstCol = Math.max(0, Math.floor(minX / cells) - padding);
+            const lastCol = Math.min(cols - 1, Math.floor(maxX / cells) + padding);
+            const firstRow = Math.max(0, Math.floor(minY / cells) - padding);
+            const lastRow = Math.min(rows - 1, Math.floor(maxY / cells) + padding);
+
+            const playerRectX = r.Rectangle(
+                leftX, topX, hitbox.width, hitbox.height
+            );
+
+            const playerRectY = r.Rectangle(
+                leftY, topY, hitbox.width, hitbox.height
+            );
+
+            let isCollidedX = false;
+            let isCollidedY = false;
+
+            for (let row = firstRow; row <= lastRow; row++) {
+                for (let col = firstCol; col <= lastCol; col++) {
+                    const dec = decorationMap[row][col];
+                    if (!dec) continue;
+
+                    const properties = decorationProperties[dec];
+                    if (!properties.collision) continue;
+
+                    const decorationHitbox = properties.hitbox;
+
+                    const worldX = col * cells + decorationHitbox.x;
+                    const worldY = row * cells + decorationHitbox.y;
+
+                    const decRect = r.Rectangle(
+                        worldX,
+                        worldY,
+                        decorationHitbox.width,
+                        decorationHitbox.height
+                    );
+
+                    if (r.CheckCollisionRecs(playerRectX, decRect)) {
+                        isCollidedX = true;
+                    }
+
+                    if (r.CheckCollisionRecs(playerRectY, decRect)) {
+                        isCollidedY = true;
+                    }
+                }
+            }
+
+            const isOutOfBoundsX = leftX < 0 || rightX > cols * cells;
+            const isOutOfBoundsY = topY < 0 || bottomY > rows * cells;
+
+            if (!isCollidedX && !isOutOfBoundsX) {
+                x = nextX;
+            }
+
+            if (!isCollidedY && !isOutOfBoundsY) {
+                y = nextY;
+            }
+
+            if (length > 0) {
+                if (moveY > 0 && moveX < 0) direction = "downLeft";
+                else if (moveY < 0 && moveX < 0) direction = "upLeft";
+                else if (moveY < 0 && moveX > 0) direction = "upRight";
+                else if (moveY > 0 && moveX > 0) direction = "downRight";
+                else if (moveY > 0) direction = "down";
+                else if (moveY < 0) direction = "up";
+                else if (moveX < 0) direction = "left";
+                else if (moveX > 0) direction = "right";
+            }
+
+            if (direction !== previousDirection) {
+                count = 0;
+                frameTimer = 0;
+                previousDirection = direction;
+            }
+
+            if (length > 0) {
+                frameTimer += dt;
+
+                while (frameTimer >= frameDuration) {
+                    frameTimer -= frameDuration;
+                    count = (count + 1) % 7;
+                }
+            } else {
+                count = 0;
+                frameTimer = 0;
+            };
+
+        },
+
+        position: () => ({ x, y })
+    }
+};
 
 const getIndex = (x, dim) => (Math.floor(x / dim));
 
@@ -135,119 +286,4 @@ function createFrames() {
 
 const frames = createFrames();
 
-function updatePlayer(camera, decorationMap, decorationProperties, player) {
-    const dt = r.GetFrameTime();
-
-    let moveX = 0;
-    let moveY = 0;
-
-    if (r.IsKeyDown(r.KEY_W) || r.IsKeyDown(r.KEY_UP)) moveY -= 1;
-    if (r.IsKeyDown(r.KEY_S) || r.IsKeyDown(r.KEY_DOWN)) moveY += 1;
-    if (r.IsKeyDown(r.KEY_A) || r.IsKeyDown(r.KEY_LEFT)) moveX -= 1;
-    if (r.IsKeyDown(r.KEY_D) || r.IsKeyDown(r.KEY_RIGHT)) moveX += 1;
-
-    const length = Math.sqrt(moveX * moveX + moveY * moveY);
-
-    if (length > 0) {
-        moveX /= length;
-        moveY /= length;
-    }
-
-    let isCollided = false;
-    const speed = player.speed / camera.zoom;
-    const nextX = player.x + moveX * speed * dt;
-    const nextY = player.y + moveY * speed * dt;
-
-    const nextLeft = nextX + player.hitbox.x;
-    const nextRight = nextLeft + player.hitbox.width;
-    const nextTop = nextY + player.hitbox.y;
-    const nextBottom = nextTop + player.hitbox.height;
-
-    const firstCol = getIndex(nextLeft, cells) - 1;
-    const lastCol = getIndex(nextRight - 1, cells) + 1;
-    const firstRow = getIndex(nextTop, cells) - 1;
-    const lastRow = getIndex(nextBottom - 1, cells) + 1;
-
-    const playerRect = r.Rectangle(
-        nextX + player.hitbox.x,
-        nextY + player.hitbox.y,
-        player.hitbox.width,
-        player.hitbox.height
-    );
-
-    for (let row = firstRow; row <= lastRow; row++) {
-        for (let col = firstCol; col <= lastCol; col++) {
-            if (row < 0 || col < 0 || row >= rows || col >= cols) continue;
-            const dec = decorationMap[row][col];
-            if (!dec) continue;
-
-            const properties = decorationProperties[dec];
-            const decorationHitbox = properties.hitbox
-            if (!properties.collision) continue;
-
-            const worldX = col * cells + decorationHitbox.x;
-            const worldY = row * cells + decorationHitbox.y;
-            const decRect = r.Rectangle(worldX, worldY, decorationHitbox.width, decorationHitbox.height)
-            isCollided |= r.CheckCollisionRecs(playerRect, decRect);
-        }
-    }
-
-    const isOutOfBounds = nextLeft < 0 || nextTop < 0 || nextRight > cols * cells || nextBottom > rows * cells;
-
-    if (!(isCollided || isOutOfBounds)) {
-        player.x += moveX * speed * dt;
-        player.y += moveY * speed * dt;
-    }
-
-    if (length > 0) {
-        if (moveY > 0 && moveX < 0) player.direction = "downLeft";
-        else if (moveY < 0 && moveX < 0) player.direction = "upLeft";
-        else if (moveY < 0 && moveX > 0) player.direction = "upRight";
-        else if (moveY > 0 && moveX > 0) player.direction = "downRight";
-        else if (moveY > 0) player.direction = "down";
-        else if (moveY < 0) player.direction = "up";
-        else if (moveX < 0) player.direction = "left";
-        else if (moveX > 0) player.direction = "right";
-    }
-
-    if (player.direction !== player.previousDirection) {
-        player.count = 0;
-        player.frameTimer = 0;
-        player.previousDirection = player.direction;
-    }
-
-    if (length > 0) {
-        player.frameTimer += dt;
-
-        while (player.frameTimer >= player.frameDuration) {
-            player.frameTimer -= player.frameDuration;
-            player.count = (player.count + 1) % 7;
-        }
-    } else {
-        player.count = 0;
-        player.frameTimer = 0;
-    };
-}
-
-const drawPlayer = (mc, player) => {
-    const frame = frames[player.direction][player.count];
-    const playerScale = player.scale;
-
-    r.DrawTexturePro(
-        mc,
-        frame.source,
-        r.Rectangle(
-            Math.round(player.x),
-            Math.round(player.y),
-            frame.width * playerScale,
-            frame.height * playerScale
-        ),
-        r.Vector2(
-            frame.anchorX * playerScale,
-            frame.anchorY * playerScale
-        ),
-        0,
-        r.WHITE
-    );
-}
-module.exports = { createPlayer, updatePlayer, drawPlayer, getIndex };
+module.exports = { createPlayer, getIndex, frames };

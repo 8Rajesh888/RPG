@@ -1,7 +1,6 @@
 const r = require("raylib");
 const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
-const { drawPlayer } = require("./player");
 
 const loadTextures = () => {
     const mc = r.LoadTexture("./assets/classic.png");
@@ -135,7 +134,7 @@ const drawWorld = (w) => {
         drawProps(startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture);
     }
 
-    drawPlayer(mc, player);
+    player.draw();
 
 }
 

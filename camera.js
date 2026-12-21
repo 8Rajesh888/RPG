@@ -10,8 +10,7 @@ function createCamera(player) {
     );
 }
 
-function updateCamera(camera, player) {
-    const dt = r.GetFrameTime();
+function updateCamera(dt, camera, player) {
     const zoomSpeed = 1.5;
 
     if (r.IsKeyDown(r.KEY_EQUAL) || r.IsKeyDown(r.KEY_KP_ADD)) {
@@ -38,8 +37,10 @@ function updateCamera(camera, player) {
     );
 
     const smoothness = 1 - Math.exp(-followSpeed * dt);
-    camera.target.x += (player.x - camera.target.x) * smoothness;
-    camera.target.y += (player.y - camera.target.y) * smoothness;
+
+    const playerPos = player.position();
+    camera.target.x += (playerPos.x - camera.target.x) * smoothness;
+    camera.target.y += (playerPos.y - camera.target.y) * smoothness;
 }
 
 module.exports = { createCamera, updateCamera };
