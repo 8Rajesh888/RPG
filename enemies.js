@@ -318,6 +318,7 @@ const spawnEnemies = (biomeMap, decorationMap, player) => {
 
         if (enemy) enemies.push(enemy)
     });
+
 }
 
 const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isWalkable) => {
@@ -362,8 +363,6 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
     }
 
     if (enemy.state === "chase") {
-        console.log(enemy.pathRetryTimer);
-
         const target = enemy.path?.[enemy.pathIndex];
 
         if (!target) {
@@ -522,13 +521,14 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
 
 const updateEnemies = (biomeMap, decorationMap, decorationProperties, player, isWalkable) => {
     const elapsedTime = r.GetTime();
+    const playerPos = player.position();
     if (elapsedTime - spawnState.lastSpawnTime >= enemySpawnConfig.spawnInterval) {
-        spawnEnemies(biomeMap, decorationMap, player)
+        spawnEnemies(biomeMap, decorationMap, playerPos)
         spawnState.lastSpawnTime = elapsedTime;
     }
 
     const dt = r.GetFrameTime();
-    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, player, isWalkable));
+    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, playerPos, isWalkable));
 }
 
 const drawEnemies = () => {

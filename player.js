@@ -178,7 +178,7 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
 
         },
 
-        position: () => ({ x, y })
+        position: () => ({ x, y, hitbox })
     }
 };
 

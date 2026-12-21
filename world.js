@@ -37,7 +37,7 @@ function update({ camera, decorationMap, decorationProperties, biomeMap, player,
     const dt = r.GetFrameTime();
     player.update(dt);
     updateCamera(dt, camera, player);
-    // updateEnemies(biomeMap, decorationMap, decorationProperties, player, isWalkable);
+    updateEnemies(biomeMap, decorationMap, decorationProperties, player, isWalkable);
 }
 
 function draw(w) {
@@ -46,7 +46,7 @@ function draw(w) {
     r.BeginMode2D(w.camera);
 
     drawWorld(w);
-    // drawEnemies();
+    drawEnemies();
 
     r.EndMode2D();
     r.EndDrawing();
