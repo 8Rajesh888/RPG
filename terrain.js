@@ -32,7 +32,7 @@ function generateTerrainMaps(biomeMap) {
             const terrain = selectWeightedOption(config.terrain);
             let decoration = null;
 
-            if (Math.random() < config.decorationChance || biome === "temperateForest") {
+            if (Math.random() < config.decorationChance || biome === 5) {
                 const selected = selectWeightedOption(config.decorations);
                 decoration = selected;
             }

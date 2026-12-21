@@ -53,6 +53,10 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
             }
         },
 
+        drawHitbox: () => {
+            r.DrawRectangleLines(x + hitbox.x, y + hitbox.y, hitbox.width, hitbox.height, r.WHITE)
+        },
+
         update: (dt) => {
             let moveX = 0;
             let moveY = 0;

@@ -535,4 +535,9 @@ const drawEnemies = () => {
     enemies.forEach(enemy => r.DrawRectangleRec(enemy, r.YELLOW))
 }
 
-module.exports = { updateEnemies, drawEnemies }
+const drawHitboxes = () => {
+    enemies.forEach(enemy =>
+        r.DrawRectangleLines(enemy.x + enemy.hitbox.x, enemy.y + enemy.hitbox.y, enemy.hitbox.width, enemy.hitbox.height, r.WHITE))
+}
+
+module.exports = { updateEnemies, drawEnemies, drawHitboxes }

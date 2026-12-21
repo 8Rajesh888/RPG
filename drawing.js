@@ -1,6 +1,8 @@
 const r = require("raylib");
 const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
+const { drawEnemies, drawHitboxes } = require("./enemies");
+
 
 const DEBUG = true;
 const oldLog = console.log;
@@ -18,7 +20,9 @@ const loadTextures = () => {
     return { mc, texture, cactusTexture, textureFlat }
 }
 
-const drawTerrain = (startRow, endRow, startCol, endCol, terrainMap, texture) => {
+const drawTerrain = (viewport, terrainMap, texture) => {
+    const { startRow, endRow, startCol, endCol } = viewport;
+
     for (let y = startRow; y <= endRow; y++) {
         for (let x = startCol; x <= endCol; x++) {
             const screenX = x * cells;
@@ -37,7 +41,9 @@ const drawTerrain = (startRow, endRow, startCol, endCol, terrainMap, texture) =>
     };
 };
 
-const drawProps = (startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture) => {
+const drawProps = (viewport, decorationMap, decorationProperties, textures, DEBUG) => {
+    const { startRow, endRow, startCol, endCol } = viewport;
+    const { cactusTexture, texture } = textures;
     for (let y = startRow; y <= endRow; y++) {
         for (let x = startCol; x <= endCol; x++) {
             const screenX = x * cells;
@@ -78,6 +84,9 @@ const drawProps = (startRow, endRow, startCol, endCol, decorationMap, cactusText
                     0,
                     r.WHITE
                 );
+            }
+            if (DEBUG) {
+                drawHitbox({ x: screenX + dest.x, y: screenY + dest.y, hitbox: properties.hitbox })
             }
         }
     };
@@ -128,21 +137,29 @@ const getScreenDimensions = (camera) => {
     return { startRow, endRow, startCol, endCol };
 };
 
+const drawHitbox = (entity) => {
+    r.DrawRectangleLines(entity.x + entity.hitbox.x, entity.y + entity.hitbox.y, entity.hitbox.width, entity.hitbox.height, r.WHITE)
+}
+
 const drawWorld = (w) => {
     const { terrainMap, decorationMap, textures, camera, decorationProperties, player } = w;
-    const { texture, cactusTexture, textureFlat } = textures;
 
-    const { startRow, endRow, startCol, endCol } = getScreenDimensions(camera);
-
+    const viewport = getScreenDimensions(camera);
+    // startRow, endRow, startCol, endCol
     if (w.camera.zoom < 1) {
-        drawTerrain(startRow, endRow, startCol, endCol, terrainMap, textureFlat);
+        drawTerrain(viewport, terrainMap, textures.textureFlat);
     } else {
-        drawTerrain(startRow, endRow, startCol, endCol, terrainMap, texture);
-        drawProps(startRow, endRow, startCol, endCol, decorationMap, cactusTexture, decorationProperties, texture);
+        drawTerrain(viewport, terrainMap, textures.texture);
+        drawProps(viewport, decorationMap, decorationProperties, textures, DEBUG);
     }
 
+    drawEnemies();
     player.draw();
 
+    if (DEBUG) {
+        player.drawHitbox();
+        drawHitboxes()
+    }
 }
 
 module.exports = { loadTextures, drawWorld };

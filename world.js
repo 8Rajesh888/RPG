@@ -6,7 +6,7 @@ const { createPlayer, frames } = require("./player");
 const { createCamera, updateCamera } = require("./camera");
 const { loadTextures, drawWorld } = require("./drawing");
 const { getDecorationProperties } = require("./biomes");
-const { updateEnemies, drawEnemies } = require("./enemies");
+const { updateEnemies } = require("./enemies");
 const { setFunctions } = require("./pathFinding");
 const { rows, cols, scale, cells } = require("./config");
 
@@ -44,8 +44,7 @@ function draw(w) {
     r.ClearBackground(r.BLACK);
     r.BeginMode2D(w.camera);
 
-    drawWorld(w); 3
-    drawEnemies();
+    drawWorld(w);
 
     r.EndMode2D();
     r.EndDrawing();
