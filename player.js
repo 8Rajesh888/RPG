@@ -26,7 +26,7 @@ const createPlayer = () => ({
     },
 
     count: 0,
-    scale: 0.2,
+    scale: 0.1,
     frameTimer: 0,
     frameDuration: 0.12,
 });
