@@ -11,21 +11,21 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
     let x = (cols / 2) * cells;
     let y = (rows / 2) * cells;
 
-    let speed = 200;
+    let speed = 100;
     // let health = 100;
 
     let direction = "down";
     let previousDirection = "down";
 
     const hitbox = {
-        x: -10,
-        y: -10,
-        width: 20,
-        height: 10
+        x: -5,
+        y: -5,
+        width: 10,
+        height: 5
     };
 
     let count = 0;
-    let scale = 0.2;
+    let scale = 0.1;
     let frameTimer = 0;
     let frameDuration = 0.12;
 

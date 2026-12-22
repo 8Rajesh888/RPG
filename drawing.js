@@ -84,9 +84,10 @@ const drawProps = (viewport, decorationMap, decorationProperties, textures, DEBU
                     0,
                     r.WHITE
                 );
-            }
+            };
+
             if (DEBUG) {
-                drawHitbox({ x: screenX + dest.x, y: screenY + dest.y, hitbox: properties.hitbox })
+                drawHitbox({ x: screenX, y: screenY, hitbox: properties.hitbox })
             }
         }
     };
@@ -141,27 +142,30 @@ const drawHitbox = (entity) => {
     r.DrawRectangleLines(entity.x + entity.hitbox.x, entity.y + entity.hitbox.y, entity.hitbox.width, entity.hitbox.height, r.WHITE)
 }
 
+const drawEntities = (player) => {
+    drawEnemies();
+    player.draw();
+}
+
 const drawWorld = (w) => {
     const { terrainMap, decorationMap, textures, camera, decorationProperties, player } = w;
 
     const viewport = getScreenDimensions(camera);
-    // startRow, endRow, startCol, endCol
     if (w.camera.zoom < 1) {
         drawTerrain(viewport, terrainMap, textures.textureFlat);
+        drawEntities(player);
+
     } else {
         drawTerrain(viewport, terrainMap, textures.texture);
         drawProps(viewport, decorationMap, decorationProperties, textures, DEBUG);
+        if (DEBUG) {
+
+            player.drawHitbox();
+            drawHitboxes()
+        }
     }
 
-    drawEnemies();
-    player.draw();
-
-    if (DEBUG) {
-        player.drawHitbox();
-        drawHitboxes()
-    }
+    drawEntities(player);
 }
 
 module.exports = { loadTextures, drawWorld };
-
-
