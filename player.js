@@ -1,6 +1,7 @@
 const r = require("raylib");
+const { findValidPosition, checkMovementCollision } = require("./collision");
 
-const DEBUG = true;
+const DEBUG = false;
 const oldLog = console.log;
 const myLog = x => DEBUG && oldLog(x);
 console.log = myLog;
@@ -8,9 +9,6 @@ console.log = myLog;
 const dbg = x => console.log(x) || x;
 
 const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc, frames) => {
-    let x = (cols / 2) * cells;
-    let y = (rows / 2) * cells;
-
     let speed = 100;
     // let health = 100;
 
@@ -23,6 +21,23 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
         width: 10,
         height: 5
     };
+
+    const spawn = findValidPosition(
+        {
+            x: (cols / 2) * cells,
+            y: (rows / 2) * cells
+        },
+        hitbox,
+        decorationMap,
+        decorationProperties,
+        cols,
+        rows,
+        cells,
+        10
+    );
+
+    let x = spawn.x;
+    let y = spawn.y;
 
     let count = 0;
     let scale = 0.1;
@@ -76,78 +91,13 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
             const nextX = x + moveX * speed * dt;
             const nextY = y + moveY * speed * dt;
 
-            const leftX = nextX + hitbox.x;
-            const rightX = leftX + hitbox.width;
-            const topX = y + hitbox.y;
-            const bottomX = topX + hitbox.height;
+            const { isCollided, isOutOfBounds } = checkMovementCollision(x, y, nextX, nextY, hitbox, decorationMap, decorationProperties, cols, rows, cells);
 
-            const leftY = x + hitbox.x;
-            const rightY = leftY + hitbox.width;
-            const topY = nextY + hitbox.y;
-            const bottomY = topY + hitbox.height;
-
-            const minX = Math.min(leftX, rightX, leftY, rightY);
-            const maxX = Math.max(leftX, rightX, leftY, rightY);
-
-            const minY = Math.min(topX, bottomX, topY, bottomY);
-            const maxY = Math.max(topX, bottomX, topY, bottomY);
-
-            const padding = 1;
-
-            const firstCol = Math.max(0, Math.floor(minX / cells) - padding);
-            const lastCol = Math.min(cols - 1, Math.floor(maxX / cells) + padding);
-            const firstRow = Math.max(0, Math.floor(minY / cells) - padding);
-            const lastRow = Math.min(rows - 1, Math.floor(maxY / cells) + padding);
-
-            const playerRectX = r.Rectangle(
-                leftX, topX, hitbox.width, hitbox.height
-            );
-
-            const playerRectY = r.Rectangle(
-                leftY, topY, hitbox.width, hitbox.height
-            );
-
-            let isCollidedX = false;
-            let isCollidedY = false;
-
-            for (let row = firstRow; row <= lastRow; row++) {
-                for (let col = firstCol; col <= lastCol; col++) {
-                    const dec = decorationMap[row][col];
-                    if (!dec) continue;
-
-                    const properties = decorationProperties[dec];
-                    if (!properties.collision) continue;
-
-                    const decorationHitbox = properties.hitbox;
-
-                    const worldX = col * cells + decorationHitbox.x;
-                    const worldY = row * cells + decorationHitbox.y;
-
-                    const decRect = r.Rectangle(
-                        worldX,
-                        worldY,
-                        decorationHitbox.width,
-                        decorationHitbox.height
-                    );
-
-                    if (r.CheckCollisionRecs(playerRectX, decRect)) {
-                        isCollidedX = true;
-                    }
-
-                    if (r.CheckCollisionRecs(playerRectY, decRect)) {
-                        isCollidedY = true;
-                    }
-                }
-            }
-
-            const isOutOfBoundsX = leftX < 0 || rightX > cols * cells;
-            const isOutOfBoundsY = topY < 0 || bottomY > rows * cells;
-
-            if (!isCollidedX && !isOutOfBoundsX) {
+            if (!isCollided.x && !isOutOfBounds.x) {
                 x = nextX;
             }
 
-            if (!isCollidedY && !isOutOfBoundsY) {
+            if (!isCollided.y && !isOutOfBounds.y) {
                 y = nextY;
             }
 

@@ -3,8 +3,7 @@ const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 const { drawEnemies, drawHitboxes } = require("./enemies");
 
-
-const DEBUG = true;
+const DEBUG = false;
 const oldLog = console.log;
 const myLog = x => DEBUG && oldLog(x);
 console.log = myLog;
@@ -161,11 +160,12 @@ const drawWorld = (w) => {
         if (DEBUG) {
 
             player.drawHitbox();
-            drawHitboxes()
         }
     }
 
     drawEntities(player);
+    drawHitboxes()
+
 }
 
 module.exports = { loadTextures, drawWorld };
