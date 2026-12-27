@@ -15,6 +15,8 @@ function updateCamera(dt, camera, player) {
 
     if (r.IsKeyDown(r.KEY_EQUAL) || r.IsKeyDown(r.KEY_KP_ADD)) {
         camera.zoom *= Math.exp(zoomSpeed * dt);
+        console.log(camera.zoom);
+
     }
 
     if (r.IsKeyDown(r.KEY_MINUS) || r.IsKeyDown(r.KEY_KP_SUBTRACT)) {

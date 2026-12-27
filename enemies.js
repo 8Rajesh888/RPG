@@ -4,6 +4,7 @@ const { distanceBtwnTwoEntities, range, getDirection, distanceBtwnTwoPoints, get
 const { enemySpawnConfig, rows, cols, cells } = require("./config");
 const { getIndex } = require("./player");
 const { findPath } = require("./pathFinding");
+const { findValidPosition, checkMovementCollision } = require("./collision.js");
 
 const enemies = [];
 const spawnState = {
@@ -12,152 +13,152 @@ const spawnState = {
 
 const enemyTypes = {
     slime: {
-        width: 20, height: 20,
+        width: 20, height: 20, speed: 65,
         chaseRange: 20, attackRange: 1,
         behavior: "aggressive",
         hitbox: { x: 2, y: 5, width: 16, height: 13 },
     },
     skeleton: {
-        width: 24, height: 28,
+        width: 24, height: 28, speed: 85,
         chaseRange: 22, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 5, y: 9, width: 14, height: 17 },
     },
     wildBoar: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 115,
         chaseRange: 18, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 3, y: 7, width: 22, height: 15 },
     },
 
     iceWolf: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 110,
         chaseRange: 22, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 7, width: 20, height: 15 },
     },
     iceGolem: {
-        width: 36, height: 36,
+        width: 36, height: 36, speed: 45,
         chaseRange: 16, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 5, y: 9, width: 26, height: 25 },
     },
     frostBat: {
-        width: 24, height: 20,
+        width: 24, height: 20, speed: 125,
         chaseRange: 24, attackRange: 3,
         behavior: "aggressive",
         hitbox: { x: 4, y: 5, width: 16, height: 12 },
     },
 
     snowWolf: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 110,
         chaseRange: 22, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 7, width: 20, height: 15 },
     },
     wildBear: {
-        width: 36, height: 36,
+        width: 36, height: 36, speed: 55,
         chaseRange: 18, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 5, y: 10, width: 26, height: 23 },
     },
     iceSpider: {
-        width: 24, height: 24,
+        width: 24, height: 24, speed: 90,
         chaseRange: 16, attackRange: 1,
         behavior: "aggressive",
         hitbox: { x: 3, y: 6, width: 18, height: 16 },
     },
 
     forestWolf: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 110,
         chaseRange: 22, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 7, width: 20, height: 15 },
     },
     mushroomMonster: {
-        width: 28, height: 32,
+        width: 28, height: 32, speed: 55,
         chaseRange: 16, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 5, y: 11, width: 18, height: 18 },
     },
     forestEnt: {
-        width: 36, height: 40,
+        width: 36, height: 40, speed: 40,
         chaseRange: 14, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 7, y: 14, width: 22, height: 23 },
     },
 
     jungleSnake: {
-        width: 28, height: 20,
+        width: 28, height: 20, speed: 100,
         chaseRange: 18, attackRange: 2.5,
         behavior: "aggressive",
         hitbox: { x: 3, y: 6, width: 22, height: 12 },
     },
     poisonFrog: {
-        width: 24, height: 20,
+        width: 24, height: 20, speed: 75,
         chaseRange: 14, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 3, y: 5, width: 18, height: 13 },
     },
     junglePanther: {
-        width: 32, height: 28,
+        width: 32, height: 28, speed: 135,
         chaseRange: 24, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 8, width: 24, height: 17 },
     },
 
     wildWolf: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 105,
         chaseRange: 22, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 7, width: 20, height: 15 },
     },
     giantBeetle: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 65,
         chaseRange: 14, attackRange: 1,
         behavior: "aggressive",
         hitbox: { x: 3, y: 5, width: 22, height: 17 },
     },
     grassGolem: {
-        width: 32, height: 36,
+        width: 32, height: 36, speed: 45,
         chaseRange: 16, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 5, y: 10, width: 22, height: 24 },
     },
 
     scorpion: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 85,
         chaseRange: 18, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 3, y: 7, width: 22, height: 15 },
     },
     sandWorm: {
-        width: 36, height: 24,
+        width: 36, height: 24, speed: 60,
         chaseRange: 20, attackRange: 2.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 5, width: 28, height: 17 },
     },
     fireLizard: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 95,
         chaseRange: 18, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 7, width: 20, height: 15 },
     },
 
     hyena: {
-        width: 28, height: 24,
+        width: 28, height: 24, speed: 105,
         chaseRange: 22, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 4, y: 7, width: 20, height: 15 },
     },
     thornBeast: {
-        width: 32, height: 32,
+        width: 32, height: 32, speed: 55,
         chaseRange: 16, attackRange: 2,
         behavior: "aggressive",
         hitbox: { x: 5, y: 9, width: 22, height: 20 },
     },
     wildFox: {
-        width: 24, height: 24,
+        width: 24, height: 24, speed: 120,
         chaseRange: 20, attackRange: 1.5,
         behavior: "aggressive",
         hitbox: { x: 3, y: 7, width: 18, height: 15 },
@@ -227,9 +228,9 @@ const isValidSpawnPosition = (enemy, decorationMap, player) => {
     return isValidSpawnDistance && isFarFromOtherEnemies(enemy) && !isOutOfBounds && !isOverlappingDecoration;
 };
 
-const create = (biomeMap, decorationMap, player) => {
+const create = (biomeMap, decorationMap, decorationProperties, player) => {
     let candidate = null;
-    const maxAttempts = 50;
+    const maxAttempts = 10;
 
     for (let attempts = 0; attempts < maxAttempts; attempts++) {
         const offsetX = r.GetRandomValue(-50, 50);
@@ -259,9 +260,21 @@ const create = (biomeMap, decorationMap, player) => {
             name
         };
 
-        if (!isValidSpawnPosition(nextCandidate, decorationMap, player)) {
-            continue;
-        }
+        const validPosition = findValidPosition(
+            position,
+            enemyConfig.hitbox,
+            decorationMap,
+            decorationProperties,
+            cols,
+            rows,
+            cells,
+            5
+        );
+
+        if (!validPosition) continue;
+
+        nextCandidate.x = validPosition.x;
+        nextCandidate.y = validPosition.y;
 
         candidate = nextCandidate;
         break;
@@ -275,10 +288,9 @@ const create = (biomeMap, decorationMap, player) => {
     };
 
     return {
-        ...enemy,
+        ...candidate,
         direction: { x: 1, y: 0 },
         directionTimer: 0,
-        ...candidate,
         id: getId(),
         patrolPosition,
         path: [],
@@ -307,15 +319,14 @@ function hasPlayerMoved(lastPathTarget, player) {
     return distance >= 5;
 }
 
-const spawnEnemies = (biomeMap, decorationMap, player) => {
+const spawnEnemies = (biomeMap, decorationMap, decorationProperties, player) => {
     const { minSpawnCount, maxSpawnCount } = enemySpawnConfig;
     if (enemies.length >= enemySpawnConfig.maxEnemies) return
     const random = r.GetRandomValue(minSpawnCount, maxSpawnCount);
     const noOfEnemies = random + enemies.length > enemySpawnConfig.maxEnemies ? enemySpawnConfig.maxEnemies - enemies.length : random;
 
     range(noOfEnemies).forEach(() => {
-        const enemy = create(biomeMap, decorationMap, player);
-
+        const enemy = create(biomeMap, decorationMap, decorationProperties, player);
         if (enemy) enemies.push(enemy)
     });
 
@@ -445,99 +456,40 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
 
     const nextX = enemy.x + enemy.direction.x * enemy.speed * dt;
     const nextY = enemy.y + enemy.direction.y * enemy.speed * dt;
+    console.log({ x: enemy.x, direction: enemy.direction.x, speed: enemy.speed, dt: dt });
 
-    const leftX = nextX + enemy.hitbox.x;
-    const rightX = leftX + enemy.hitbox.width;
-    const topX = enemy.y + enemy.hitbox.y;
-    const bottomX = topX + enemy.hitbox.height;
-
-    const leftY = enemy.x + enemy.hitbox.x;
-    const rightY = leftY + enemy.hitbox.width;
-    const topY = nextY + enemy.hitbox.y;
-    const bottomY = topY + enemy.hitbox.height;
-
-    const minX = Math.min(leftX, rightX, leftY, rightY);
-    const maxX = Math.max(leftX, rightX, leftY, rightY);
-
-    const minY = Math.min(topY, bottomY, topX, bottomX);
-    const maxY = Math.max(topY, bottomY, topX, bottomX);
-
-    const padding = 2;
-
-    const firstCol = Math.max(0, Math.floor(minX / cells) - padding);
-    const lastCol = Math.min(cols - 1, Math.floor(maxX / cells) + padding);
-    const firstRow = Math.max(0, Math.floor(minY / cells) - padding);
-    const lastRow = Math.min(rows - 1, Math.floor(maxY / cells) + padding);
-
-    const enemyRectX = r.Rectangle(
-        nextX + enemy.hitbox.x,
-        enemy.y + enemy.hitbox.y,
-        enemy.hitbox.width,
-        enemy.hitbox.height
+    const { isCollided, isOutOfBounds } = checkMovementCollision(
+        enemy.x, enemy.y, nextX, nextY, enemy.hitbox,
+        decorationMap, decorationProperties,
+        cols, rows, cells
     );
 
-    const enemyRectY = r.Rectangle(
-        enemy.x + enemy.hitbox.x,
-        nextY + enemy.hitbox.y,
-        enemy.hitbox.width,
-        enemy.hitbox.height
-    );
-
-    let isCollidedX = false;
-    let isCollidedY = false;
-
-    for (let row = firstRow; row <= lastRow; row++) {
-        for (let col = firstCol; col <= lastCol; col++) {
-            if (row < 0 || col < 0 || row >= rows || col >= cols) continue;
-            const dec = decorationMap[row][col];
-            if (!dec) continue;
-
-            const properties = decorationProperties[dec];
-            const decorationHitbox = properties.hitbox
-            if (!properties.collision) continue;
-
-            const worldX = col * cells + decorationHitbox.x;
-            const worldY = row * cells + decorationHitbox.y;
-            const decRect = r.Rectangle(worldX, worldY, decorationHitbox.width, decorationHitbox.height)
-            if (r.CheckCollisionRecs(enemyRectX, decRect)) {
-                isCollidedX |= true;
-            }
-            if (r.CheckCollisionRecs(enemyRectY, decRect)) {
-                isCollidedY |= true;
-            }
-        }
+    if (!(isCollided.x || isOutOfBounds.x)) {
+        enemy.x = nextX;
     }
-
-    const isOutOfBoundsX = leftX < 0 || rightX > cols * cells;
-    const isOutOfBoundsY = topY < 0 || bottomY > rows * cells;
-
-    if (!(isCollidedX || isOutOfBoundsX)) {
-        enemy.x += nextX - enemy.x;
-    }
-    if (!(isCollidedY || isOutOfBoundsY)) {
-        enemy.y += nextY - enemy.y;
+    if (!(isCollided.y || isOutOfBounds.y)) {
+        enemy.y = nextY;
     }
 }
 
-const updateEnemies = (biomeMap, decorationMap, decorationProperties, player, isWalkable) => {
+const updateEnemies = (dt, biomeMap, decorationMap, decorationProperties, player, isWalkable) => {
     const elapsedTime = r.GetTime();
     const playerPos = player.position();
     if (elapsedTime - spawnState.lastSpawnTime >= enemySpawnConfig.spawnInterval) {
-        spawnEnemies(biomeMap, decorationMap, playerPos)
+        spawnEnemies(biomeMap, decorationMap, decorationProperties, playerPos);
         spawnState.lastSpawnTime = elapsedTime;
-    }
-
-    const dt = r.GetFrameTime();
+    };
+    console.log(enemies[0])
     enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, playerPos, isWalkable));
 }
 
 const drawEnemies = () => {
-    enemies.forEach(enemy => r.DrawRectangleRec(enemy, r.YELLOW))
+    enemies.forEach(enemy => r.DrawRectangleRec(enemy, r.YELLOW));
 }
 
 const drawHitboxes = () => {
     enemies.forEach(enemy =>
-        r.DrawRectangleLines(enemy.x + enemy.hitbox.x, enemy.y + enemy.hitbox.y, enemy.hitbox.width, enemy.hitbox.height, r.WHITE))
+        r.DrawRectangleLines(enemy.x + enemy.hitbox.x, enemy.y + enemy.hitbox.y, enemy.hitbox.width, enemy.hitbox.height, r.WHITE));
 }
 
 module.exports = { updateEnemies, drawEnemies, drawHitboxes }

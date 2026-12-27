@@ -3,12 +3,13 @@ const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 const { drawEnemies, drawHitboxes } = require("./enemies");
 
-const DEBUG = false;
-const oldLog = console.log;
-const myLog = x => DEBUG && oldLog(x);
-console.log = myLog;
+let MARK_HIT_BOX;
+// const DEBUG = true;
+// const oldLog = console.log;
+// const myLog = x => DEBUG && oldLog(x);
+// console.log = myLog;
 
-const dbg = x => console.log(x) || x;
+// const dbg = x => console.log(x) || x;
 
 const loadTextures = () => {
     const mc = r.LoadTexture("./assets/classic.png");
@@ -40,7 +41,7 @@ const drawTerrain = (viewport, terrainMap, texture) => {
     };
 };
 
-const drawProps = (viewport, decorationMap, decorationProperties, textures, DEBUG) => {
+const drawProps = (viewport, decorationMap, decorationProperties, textures) => {
     const { startRow, endRow, startCol, endCol } = viewport;
     const { cactusTexture, texture } = textures;
     for (let y = startRow; y <= endRow; y++) {
@@ -85,7 +86,7 @@ const drawProps = (viewport, decorationMap, decorationProperties, textures, DEBU
                 );
             };
 
-            if (DEBUG) {
+            if (MARK_HIT_BOX) {
                 drawHitbox({ x: screenX, y: screenY, hitbox: properties.hitbox })
             }
         }
@@ -156,15 +157,12 @@ const drawWorld = (w) => {
 
     } else {
         drawTerrain(viewport, terrainMap, textures.texture);
-        drawProps(viewport, decorationMap, decorationProperties, textures, DEBUG);
-        if (DEBUG) {
-
-            player.drawHitbox();
-        }
+        drawProps(viewport, decorationMap, decorationProperties, textures);
+        MARK_HIT_BOX && player.drawHitbox();
     }
 
     drawEntities(player);
-    drawHitboxes()
+    MARK_HIT_BOX && drawHitboxes()
 
 }
 

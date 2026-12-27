@@ -1,7 +1,7 @@
 const r = require("raylib");
 const { findValidPosition, checkMovementCollision } = require("./collision");
 
-const DEBUG = false;
+const DEBUG = true;
 const oldLog = console.log;
 const myLog = x => DEBUG && oldLog(x);
 console.log = myLog;
@@ -111,6 +111,16 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
                 else if (moveX < 0) direction = "left";
                 else if (moveX > 0) direction = "right";
             }
+
+            // sandhya
+            // sandhya
+            // sandhya
+            // sandhya
+            // sandhya
+            // sandhya
+            // sandhya
+            // sandhya
+            // sandhya
 
             if (direction !== previousDirection) {
                 count = 0;
