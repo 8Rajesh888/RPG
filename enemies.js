@@ -190,18 +190,11 @@ const enemy = {
 };
 
 const generateId = () => {
-    let id = 0;
+    let id = 1;
     return () => id++;
 }
 
 const getId = generateId();
-
-const isFarFromOtherEnemies = (candidate) => {
-    return enemies.every((enemy) => {
-        return distanceBtwnTwoEntities(candidate, enemy) >=
-            enemySpawnConfig.minDistanceBetweenEnemies * cells;
-    });
-};
 
 const create = (biomeMap, decorationMap, decorationProperties, player) => {
     let candidate = null;
@@ -305,7 +298,6 @@ const spawnEnemies = (biomeMap, decorationMap, decorationProperties, player) => 
         const enemy = create(biomeMap, decorationMap, decorationProperties, player);
         if (enemy) enemies.push(enemy)
     });
-
 }
 
 const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isWalkable) => {
@@ -316,7 +308,7 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
 
     const distanceFromPlayer = distanceBtwnTwoEntities(player, enemy);
 
-    if (distanceFromPlayer <= 25 * cells) {
+    if (distanceFromPlayer <= enemy.chaseRange * cells) {
 
         if (
             enemy.state !== "chase" ||
@@ -373,6 +365,7 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
 
             if (!nextTarget) {
                 enemy.direction = { x: 0, y: 0 };
+                enemy.path = null;
             } else {
                 const nextX = (nextTarget.x + 0.5) * cells;
                 const nextY = (nextTarget.y + 0.5) * cells;
@@ -434,7 +427,7 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
     const nextY = enemy.y + enemy.direction.y * enemy.speed * dt;
 
     const { isCollided, isOutOfBounds } = checkMovementCollision(
-        enemy.x, enemy.y, nextX, nextY, enemy.hitbox,
+        enemy, nextX, nextY, player, enemies,
         decorationMap, decorationProperties,
         cols, rows, cells
     );
@@ -450,12 +443,13 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
 const updateEnemies = (dt, biomeMap, decorationMap, decorationProperties, player, isWalkable) => {
     const elapsedTime = r.GetTime();
     const playerPos = player.position();
+    const playerHitboxData = player.makeHitboxData();
     if (elapsedTime - spawnState.lastSpawnTime >= enemySpawnConfig.spawnInterval) {
         spawnEnemies(biomeMap, decorationMap, decorationProperties, playerPos);
         spawnState.lastSpawnTime = elapsedTime;
     };
 
-    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, playerPos, isWalkable));
+    enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, playerHitboxData, isWalkable));
 }
 
 const drawEnemies = () => {
@@ -467,4 +461,4 @@ const drawHitboxes = () => {
         r.DrawRectangleLines(enemy.x + enemy.hitbox.x, enemy.y + enemy.hitbox.y, enemy.hitbox.width, enemy.hitbox.height, r.WHITE));
 }
 
-module.exports = { updateEnemies, drawEnemies, drawHitboxes }
+module.exports = { updateEnemies, drawEnemies, drawHitboxes, enemies }

@@ -1,6 +1,6 @@
 const r = require("raylib");
 
-const hasDecorationCollision = (
+const hasObjectCollision = (
     rect,
     decorationMap,
     decorationProperties,
@@ -94,7 +94,7 @@ const findValidPosition = (
 
                 if (outOfBounds) continue;
 
-                if (hasDecorationCollision(
+                if (hasObjectCollision(
                     rect,
                     decorationMap,
                     decorationProperties,
@@ -111,18 +111,35 @@ const findValidPosition = (
     }
 };
 
-function checkMovementCollision(
-    x,
-    y,
+const hasEntityCollision = (entity1, entity2) => {
+    const entity1Rect = r.Rectangle(
+        entity1.x + entity1.hitbox.x,
+        entity1.y + entity1.hitbox.y,
+        entity1.hitbox.width,
+        entity1.hitbox.height
+    );
+    const entity2Rect = r.Rectangle(
+        entity2.x + entity2.hitbox.x,
+        entity2.y + entity2.hitbox.y,
+        entity2.hitbox.width,
+        entity2.hitbox.height
+    );
+    return r.CheckCollisionRecs(entity1Rect, entity2Rect);
+}
+
+const checkMovementCollision = (
+    entity,
     nextX,
     nextY,
-    hitbox,
+    player,
+    enemies,
     decorationMap,
     decorationProperties,
     cols,
     rows,
     cells,
-) {
+) => {
+    const { x, y, hitbox, id } = entity;
     const leftX = nextX + hitbox.x;
     const rightX = leftX + hitbox.width;
     const topX = y + hitbox.y;
@@ -131,12 +148,12 @@ function checkMovementCollision(
     const topY = nextY + hitbox.y;
     const bottomY = topY + hitbox.height;
 
-    const playerRectX = r.Rectangle(leftX, topX, hitbox.width, hitbox.height);
+    const entityRectX = r.Rectangle(leftX, topX, hitbox.width, hitbox.height);
 
-    const playerRectY = r.Rectangle(leftY, topY, hitbox.width, hitbox.height);
+    const entityRectY = r.Rectangle(leftY, topY, hitbox.width, hitbox.height);
 
-    const isCollidedX = hasDecorationCollision(
-        playerRectX,
+    const isCollidedWithObjectX = hasObjectCollision(
+        entityRectX,
         decorationMap,
         decorationProperties,
         cols,
@@ -144,21 +161,39 @@ function checkMovementCollision(
         cells,
     );
 
-    const isCollidedY = hasDecorationCollision(
-        playerRectY,
+    const isCollidedWithObjectY = hasObjectCollision(
+        entityRectY,
         decorationMap,
         decorationProperties,
         cols,
         rows,
         cells,
     );
+
+    let isCollidedWithEntityX = false;
+    let isCollidedWithEntityY = false;
+
+    for (const enemy of enemies) {
+        if (id !== enemy.id) {
+            isCollidedWithEntityX ||= hasEntityCollision({ x: nextX, y, hitbox }, enemy);
+            isCollidedWithEntityY ||= hasEntityCollision({ x, y: nextY, hitbox }, enemy);
+        }
+    }
+
+    if (id !== 0) {
+        isCollidedWithEntityX ||= hasEntityCollision({ x: nextX, y, hitbox }, player);
+        isCollidedWithEntityY ||= hasEntityCollision({ x, y: nextY, hitbox }, player);
+    }
 
     const isOutOfBoundsX = leftX < 0 || rightX > cols * cells;
     const isOutOfBoundsY = topY < 0 || bottomY > rows * cells;
     return {
-        isCollided: { x: isCollidedX, y: isCollidedY },
+        isCollided: {
+            x: isCollidedWithObjectX || isCollidedWithEntityX,
+            y: isCollidedWithObjectY || isCollidedWithEntityY,
+        },
         isOutOfBounds: { x: isOutOfBoundsX, y: isOutOfBoundsY },
     };
 }
 
-module.exports = { findValidPosition, hasDecorationCollision, checkMovementCollision };
+module.exports = { findValidPosition, hasObjectCollision, checkMovementCollision };

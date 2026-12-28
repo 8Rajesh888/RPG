@@ -21,6 +21,7 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
         width: 10,
         height: 5
     };
+    const id = 0;
 
     const spawn = findValidPosition(
         {
@@ -43,6 +44,8 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
     let scale = 0.1;
     let frameTimer = 0;
     let frameDuration = 0.12;
+
+    const makeHitboxData = () => ({ x, y, hitbox, id })
 
     return {
         draw: () => {
@@ -72,7 +75,7 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
             r.DrawRectangleLines(x + hitbox.x, y + hitbox.y, hitbox.width, hitbox.height, r.WHITE)
         },
 
-        update: (dt) => {
+        update: (dt, enemies) => {
             let moveX = 0;
             let moveY = 0;
 
@@ -91,7 +94,7 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
             const nextX = x + moveX * speed * dt;
             const nextY = y + moveY * speed * dt;
 
-            const { isCollided, isOutOfBounds } = checkMovementCollision(x, y, nextX, nextY, hitbox, decorationMap, decorationProperties, cols, rows, cells);
+            const { isCollided, isOutOfBounds } = checkMovementCollision(makeHitboxData(), nextX, nextY, makeHitboxData(), enemies, decorationMap, decorationProperties, cols, rows, cells);
 
             if (!isCollided.x && !isOutOfBounds.x) {
                 x = nextX;
@@ -132,7 +135,8 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
 
         },
 
-        position: () => ({ x, y, hitbox })
+        position: () => ({ x, y, hitbox }),
+        makeHitboxData
     }
 };
 

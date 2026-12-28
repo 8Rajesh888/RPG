@@ -6,7 +6,7 @@ const { createPlayer, frames } = require("./player");
 const { createCamera, updateCamera } = require("./camera");
 const { loadTextures, drawWorld } = require("./drawing");
 const { getDecorationProperties } = require("./biomes");
-const { updateEnemies } = require("./enemies");
+const { updateEnemies, enemies } = require("./enemies");
 const { setFunctions } = require("./pathFinding");
 const { rows, cols, scale, cells } = require("./config");
 
@@ -34,7 +34,7 @@ function setup() {
 
 function update({ camera, decorationMap, decorationProperties, biomeMap, player, isWalkable }) {
     const dt = r.GetFrameTime();
-    player.update(dt);
+    player.update(dt, enemies);
     updateCamera(dt, camera, player);
     updateEnemies(dt, biomeMap, decorationMap, decorationProperties, player, isWalkable);
 }
