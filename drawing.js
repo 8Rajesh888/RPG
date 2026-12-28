@@ -3,7 +3,7 @@ const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 const { drawEnemies, drawHitboxes } = require("./enemies");
 
-let MARK_HIT_BOX;
+const MARK_HIT_BOX = false;
 // const DEBUG = true;
 // const oldLog = console.log;
 // const myLog = x => DEBUG && oldLog(x);
@@ -13,6 +13,7 @@ let MARK_HIT_BOX;
 
 const loadTextures = () => {
     const mc = r.LoadTexture("./assets/classic.png");
+    r.SetTextureFilter(mc, r.TEXTURE_FILTER_POINT);
     const texture = r.LoadTexture("./assets/biomeee.png");
     const textureFlat = r.LoadTexture("./assets/biome_flat.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");

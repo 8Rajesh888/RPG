@@ -111,7 +111,18 @@ const findValidPosition = (
     }
 };
 
-function checkMovementCollision(x, y, nextX, nextY, hitbox, decorationMap, decorationProperties, cols, rows, cells) {
+function checkMovementCollision(
+    x,
+    y,
+    nextX,
+    nextY,
+    hitbox,
+    decorationMap,
+    decorationProperties,
+    cols,
+    rows,
+    cells,
+) {
     const leftX = nextX + hitbox.x;
     const rightX = leftX + hitbox.width;
     const topX = y + hitbox.y;
@@ -120,13 +131,9 @@ function checkMovementCollision(x, y, nextX, nextY, hitbox, decorationMap, decor
     const topY = nextY + hitbox.y;
     const bottomY = topY + hitbox.height;
 
-    const playerRectX = r.Rectangle(
-        leftX, topX, hitbox.width, hitbox.height
-    );
+    const playerRectX = r.Rectangle(leftX, topX, hitbox.width, hitbox.height);
 
-    const playerRectY = r.Rectangle(
-        leftY, topY, hitbox.width, hitbox.height
-    );
+    const playerRectY = r.Rectangle(leftY, topY, hitbox.width, hitbox.height);
 
     const isCollidedX = hasDecorationCollision(
         playerRectX,
@@ -134,7 +141,7 @@ function checkMovementCollision(x, y, nextX, nextY, hitbox, decorationMap, decor
         decorationProperties,
         cols,
         rows,
-        cells
+        cells,
     );
 
     const isCollidedY = hasDecorationCollision(
@@ -143,14 +150,14 @@ function checkMovementCollision(x, y, nextX, nextY, hitbox, decorationMap, decor
         decorationProperties,
         cols,
         rows,
-        cells
+        cells,
     );
 
     const isOutOfBoundsX = leftX < 0 || rightX > cols * cells;
     const isOutOfBoundsY = topY < 0 || bottomY > rows * cells;
     return {
         isCollided: { x: isCollidedX, y: isCollidedY },
-        isOutOfBounds: { x: isOutOfBoundsX, y: isOutOfBoundsY }
+        isOutOfBounds: { x: isOutOfBoundsX, y: isOutOfBoundsY },
     };
 }
 

@@ -203,31 +203,6 @@ const isFarFromOtherEnemies = (candidate) => {
     });
 };
 
-const isValidSpawnPosition = (enemy, decorationMap, player) => {
-    const distance = distanceBtwnTwoEntities(player, enemy);
-    const isValidSpawnDistance =
-        distance >= enemySpawnConfig.minSpawnDistance * cells &&
-        distance <= enemySpawnConfig.maxSpawnDistance * cells;
-    const isOutOfBounds =
-        enemy.x < 0 ||
-        enemy.x >= cols * cells ||
-        enemy.y < 0 ||
-        enemy.y >= rows * cells;
-
-    const enemyXGrid = getIndex(enemy.x, cells);
-    const enemyYGrid = getIndex(enemy.y, cells);
-    const isWithinMap =
-        enemyXGrid >= 0 &&
-        enemyXGrid < cols &&
-        enemyYGrid >= 0 &&
-        enemyYGrid < rows;
-    const isOverlappingDecoration = isWithinMap
-        ? decorationMap[enemyYGrid][enemyXGrid] != null
-        : true;
-
-    return isValidSpawnDistance && isFarFromOtherEnemies(enemy) && !isOutOfBounds && !isOverlappingDecoration;
-};
-
 const create = (biomeMap, decorationMap, decorationProperties, player) => {
     let candidate = null;
     const maxAttempts = 10;
@@ -288,6 +263,7 @@ const create = (biomeMap, decorationMap, decorationProperties, player) => {
     };
 
     return {
+        ...enemy,
         ...candidate,
         direction: { x: 1, y: 0 },
         directionTimer: 0,
@@ -456,7 +432,6 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
 
     const nextX = enemy.x + enemy.direction.x * enemy.speed * dt;
     const nextY = enemy.y + enemy.direction.y * enemy.speed * dt;
-    console.log({ x: enemy.x, direction: enemy.direction.x, speed: enemy.speed, dt: dt });
 
     const { isCollided, isOutOfBounds } = checkMovementCollision(
         enemy.x, enemy.y, nextX, nextY, enemy.hitbox,
@@ -479,7 +454,7 @@ const updateEnemies = (dt, biomeMap, decorationMap, decorationProperties, player
         spawnEnemies(biomeMap, decorationMap, decorationProperties, playerPos);
         spawnState.lastSpawnTime = elapsedTime;
     };
-    console.log(enemies[0])
+
     enemies.forEach(enemy => updateEnemy(enemy, dt, decorationMap, decorationProperties, playerPos, isWalkable));
 }
 

@@ -112,16 +112,6 @@ const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc
                 else if (moveX > 0) direction = "right";
             }
 
-            // sandhya
-            // sandhya
-            // sandhya
-            // sandhya
-            // sandhya
-            // sandhya
-            // sandhya
-            // sandhya
-            // sandhya
-
             if (direction !== previousDirection) {
                 count = 0;
                 frameTimer = 0;
