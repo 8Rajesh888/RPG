@@ -528,7 +528,7 @@ const drawEnemies = (enemiesTextures) => {
         const frame = frames[enemy.currentDirection][enemy.frameIndex];
 
         r.DrawTexturePro(
-            enemiesTextures.wildWolf,
+            enemiesTextures[enemy.name],
             frame.source,
             r.Rectangle(
                 enemy.x + enemy.width / 2,

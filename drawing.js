@@ -12,15 +12,45 @@ const MARK_HIT_BOX = false;
 // const dbg = x => console.log(x) || x;
 
 const loadTextures = () => {
-    const mc = r.LoadTexture("./assets/illustrated.png");
+    const mc = r.LoadTexture("assets/RPG_Illustrated_Sprites/players/hoodedRogue.png");
     r.SetTextureFilter(mc, r.TEXTURE_FILTER_POINT);
-    const texture = r.LoadTexture("./assets/biome_illustrated.png");
+    const texture = r.LoadTexture("assets/RPG_Illustrated_Sprites/biome_illustrated.png");
     console.log({ width: texture.width, height: texture.height });
-    const textureFlat = r.LoadTexture("./assets/biome_flat.png");
+    const textureFlat = r.LoadTexture("assets/RPG_Illustrated_Sprites/biome_flat.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");
     const enemiesTextures = {
-        wildWolf: r.LoadTexture("./assets/wildWolf.png")
-    }
+        slime: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/slime.png"),
+        skeleton: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/skeleton.png"),
+        wildBoar: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/wildBoar.png"),
+
+        iceWolf: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/iceWolf.png"),
+        iceGolem: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/iceGolem.png"),
+        frostBat: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/frostBat.png"),
+
+        snowWolf: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/snowWolf.png"),
+        wildBear: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/wildBear.png"),
+        iceSpider: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/iceSpider.png"),
+
+        forestWolf: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/forestWolf.png"),
+        mushroomMonster: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/mushroomMonster.png"),
+        forestEnt: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/forestEnt.png"),
+
+        jungleSnake: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/jungleSnake.png"),
+        poisonFrog: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/poisonFrog.png"),
+        junglePanther: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/junglePanther.png"),
+
+        wildWolf: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/wildWolf.png"),
+        giantBeetle: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/giantBeetle.png"),
+        grassGolem: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/grassGolem.png"),
+
+        scorpion: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/scorpion.png"),
+        sandWorm: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/sandWorm.png"),
+        fireLizard: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/fireLizard.png"),
+
+        hyena: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/hyena.png"),
+        thornBeast: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/thornBeast.png"),
+        wildFox: r.LoadTexture("assets/RPG_Illustrated_Sprites/enemies/wildFox.png"),
+    };
 
     return { mc, texture, cactusTexture, textureFlat, enemiesTextures }
 }
