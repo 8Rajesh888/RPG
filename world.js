@@ -51,7 +51,9 @@ function draw(w) {
 }
 
 function teardown(w) {
-    Object.values(w.textures).forEach((texture) => r.UnloadTexture(texture));
+    const { enemiesTextures, ...otherTextures } = w.textures;
+    Object.values(enemiesTextures).forEach((texture) => r.UnloadTexture(texture));
+    Object.values(otherTextures).forEach((texture) => r.UnloadTexture(texture));
     r.CloseWindow();
 }
 

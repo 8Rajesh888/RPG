@@ -32,10 +32,7 @@ function createFrames() {
     }
 
     return frames;
-}
+};
 
 const f = createFrames();
-// console.log(f);
-console.log(f.down[0]);
-console.log(f.right[3]);
-console.log(f.downRight[6]);
+module.exports = f;

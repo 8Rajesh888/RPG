@@ -3,7 +3,7 @@ const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 const { drawEnemies, drawHitboxes } = require("./enemies");
 
-const MARK_HIT_BOX = false;
+const MARK_HIT_BOX = true;
 // const DEBUG = true;
 // const oldLog = console.log;
 // const myLog = x => DEBUG && oldLog(x);
@@ -18,8 +18,11 @@ const loadTextures = () => {
     console.log({ width: texture.width, height: texture.height });
     const textureFlat = r.LoadTexture("./assets/biome_flat.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");
+    const enemiesTextures = {
+        wildWolf: r.LoadTexture("./assets/wildWolf.png")
+    }
 
-    return { mc, texture, cactusTexture, textureFlat }
+    return { mc, texture, cactusTexture, textureFlat, enemiesTextures }
 }
 
 const drawTerrain = (viewport, terrainMap, texture) => {
@@ -144,8 +147,8 @@ const drawHitbox = (entity) => {
     r.DrawRectangleLines(entity.x + entity.hitbox.x, entity.y + entity.hitbox.y, entity.hitbox.width, entity.hitbox.height, r.WHITE)
 }
 
-const drawEntities = (player) => {
-    drawEnemies();
+const drawEntities = (player, enemiesTextures) => {
+    drawEnemies(enemiesTextures);
     player.draw();
 }
 
@@ -155,15 +158,13 @@ const drawWorld = (w) => {
     const viewport = getScreenDimensions(camera);
     if (w.camera.zoom < 1) {
         drawTerrain(viewport, terrainMap, textures.textureFlat);
-        drawEntities(player);
-
     } else {
         drawTerrain(viewport, terrainMap, textures.texture);
         drawProps(viewport, decorationMap, decorationProperties, textures);
         MARK_HIT_BOX && player.drawHitbox();
     }
 
-    drawEntities(player);
+    drawEntities(player, textures.enemiesTextures);
     MARK_HIT_BOX && drawHitboxes()
 
 }
