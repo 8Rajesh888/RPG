@@ -3,7 +3,7 @@ const { rows, cols, cells } = require("./config");
 const { tiles } = require("./tiles");
 const { drawEnemies, drawHitboxes } = require("./enemies");
 
-const MARK_HIT_BOX = true;
+const MARK_HIT_BOX = false;
 // const DEBUG = true;
 // const oldLog = console.log;
 // const myLog = x => DEBUG && oldLog(x);

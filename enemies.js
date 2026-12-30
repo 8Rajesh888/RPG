@@ -207,23 +207,16 @@ const generateId = () => {
     return () => id++;
 };
 
-const directionMap = {
-    "-1": {
-        "-1": "upLeft",
-        "0": "left",
-        "1": "downLeft",
-    },
-    "0": {
-        "-1": "up",
-        "0": null,
-        "1": "down",
-    },
-    "1": {
-        "-1": "upRight",
-        "0": "right",
-        "1": "downRight",
-    },
-};
+const directions = [
+    "right",
+    "downRight",
+    "down",
+    "downLeft",
+    "left",
+    "upLeft",
+    "up",
+    "upRight"
+];
 
 const getId = generateId();
 
@@ -336,10 +329,16 @@ const spawnEnemies = (biomeMap, decorationMap, decorationProperties, player) => 
 }
 
 const changeDirection = (enemy, isMoving) => {
-    const x = isMoving.x ? Math.sign(enemy.direction.x) : 0;
-    const y = isMoving.y ? Math.sign(enemy.direction.y) : 0;
+    const x = isMoving.x ? enemy.direction.x : 0;
+    const y = isMoving.y ? enemy.direction.y : 0;
+    const angle = Math.atan2(y, x) * (180 / Math.PI);
+    const normalizedAngle = (angle + 360) % 360;
+    const directionIndex = Math.round(normalizedAngle / 45) % 8;
+    // const directionA
+    // const x = isMoving.x ? Math.sign(enemy.direction.x) : 0;
+    // const y = isMoving.y ? Math.sign(enemy.direction.y) : 0;
 
-    const state = directionMap[x]?.[y] ?? enemy.currentDirection;
+    const state = directions[directionIndex] ?? enemy.currentDirection;
     enemy.previousDirection = enemy.currentDirection;
     enemy.currentDirection = state;
 }
@@ -350,6 +349,11 @@ const resetAnimationStats = (enemy) => {
 }
 
 const updateAnimation = (enemy, dt, isMoving) => {
+    if (!isMoving.x && !isMoving.y) {
+        resetAnimationStats(enemy);
+        return;
+    }
+
     changeDirection(enemy, isMoving);
 
     if (enemy.currentDirection !== enemy.previousDirection) {
@@ -359,7 +363,7 @@ const updateAnimation = (enemy, dt, isMoving) => {
     enemy.frameTimer += dt;
     enemy.frameIndex = Math.floor(enemy.frameTimer / enemy.frameDuration) % 7;
 
-    !(isMoving.x || isMoving.y) && resetAnimationStats(enemy);
+    // !(isMoving.x || isMoving.y) && resetAnimationStats(enemy);
 };
 
 const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isWalkable) => {
@@ -433,8 +437,8 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
                 const nextY = (nextTarget.y + 0.5) * cells;
 
                 enemy.direction = {
-                    x: getDirection(nextX - enemyCentre.x),
-                    y: getDirection(nextY - enemyCentre.y)
+                    x: nextX - enemyCentre.x,
+                    y: nextY - enemyCentre.y
                 };
 
                 const magnitude = Math.hypot(
@@ -457,8 +461,8 @@ const updateEnemy = (enemy, dt, decorationMap, decorationProperties, player, isW
             enemy.directionTimer = 0;
 
             enemy.direction = {
-                x: getDirection(enemy.patrolPosition.x - enemy.x),
-                y: getDirection(enemy.patrolPosition.y - enemy.y)
+                x: enemy.patrolPosition.x - enemy.x,
+                y: enemy.patrolPosition.y - enemy.y
             };
 
             const magnitude = Math.hypot(enemy.direction.x, enemy.direction.y);
@@ -520,9 +524,6 @@ const updateEnemies = (dt, biomeMap, decorationMap, decorationProperties, player
 }
 
 const drawEnemies = (enemiesTextures) => {
-    // enemies.forEach(enemy => console.log({ [enemy.id]: enemy.currentDirection, timer: enemy.frameTimer, index: enemy.frameIndex }));
-    // enemies.forEach(enemy => r.DrawRectangleRec(enemy, r.YELLOW));
-    const scale = 0.1;
     for (const enemy of enemies) {
         const frame = frames[enemy.currentDirection][enemy.frameIndex];
 
