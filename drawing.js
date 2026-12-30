@@ -12,9 +12,10 @@ const MARK_HIT_BOX = false;
 // const dbg = x => console.log(x) || x;
 
 const loadTextures = () => {
-    const mc = r.LoadTexture("./assets/classic.png");
+    const mc = r.LoadTexture("./assets/illustrated.png");
     r.SetTextureFilter(mc, r.TEXTURE_FILTER_POINT);
-    const texture = r.LoadTexture("./assets/biomeee.png");
+    const texture = r.LoadTexture("./assets/biome_illustrated.png");
+    console.log({ width: texture.width, height: texture.height });
     const textureFlat = r.LoadTexture("./assets/biome_flat.png");
     const cactusTexture = r.LoadTexture("./assets/cactus.png");
 

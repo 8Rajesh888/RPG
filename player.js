@@ -9,7 +9,7 @@ console.log = myLog;
 const dbg = x => console.log(x) || x;
 
 const createPlayer = (cols, rows, cells, decorationMap, decorationProperties, mc, frames) => {
-    let speed = 100;
+    let speed = 50;
     // let health = 100;
 
     let direction = "down";
